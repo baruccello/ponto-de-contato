@@ -153,9 +153,9 @@
 .e-btn:hover{background:var(--black);color:#fff}
 .e-btn:focus-visible,.e-pub:focus-visible,.e-float button:focus-visible,.e-swatch:focus-visible{outline:2px solid var(--black);outline-offset:2px}
 .e-pub{width:auto;height:40px;padding:0 22px;border-radius:99px}
-.e-layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px}
-.e-main{min-width:0;padding:clamp(28px,5vw,64px) clamp(18px,4vw,56px) 120px;border-right:1px solid var(--gray)}
-.e-page{max-width:700px;margin-inline:auto}
+.e-layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
+.e-main{min-width:0;padding:clamp(28px,5vw,64px) clamp(18px,4vw,56px) 120px}
+.e-page{max-width:760px;margin-inline:auto}
 #e-title{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0;margin:0 0 28px;font:300 clamp(34px,4.4vw,52px)/1.08 var(--serif);letter-spacing:-.018em;color:var(--black)}
 #e-title::placeholder{color:#a9a59d}
 #e-body{outline:0;min-height:40svh}
@@ -166,7 +166,9 @@
 #e-body .fig-row .fig{cursor:inherit}
 #e-body blockquote cite{outline:0}
 .e-add{display:flex;gap:22px;margin:28px 0 0;padding-top:18px;border-top:1px dashed var(--gray)}
-.e-side{padding:8px 0 80px;background:#fff;overflow:auto}
+.e-side{display:none;position:fixed;z-index:6;right:0;top:65px;bottom:0;width:min(380px,94vw);padding:8px 0 80px;background:#fff;overflow:auto;box-shadow:-16px 0 48px rgb(0 0 0/.16);border-left:1px solid var(--gray)}
+.e-app.fields .e-side{display:block;animation:e-drawer .25s var(--ease)}
+@keyframes e-drawer{from{transform:translateX(24px);opacity:0}}
 .e-side details{border-bottom:1px solid var(--gray);padding:0 22px}
 .e-side summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;padding:17px 0;font:500 13px/1 var(--sans);letter-spacing:.02em}
 .e-side summary::-webkit-details-marker{display:none}
@@ -241,7 +243,6 @@
   .e-app.fields .e-side{display:block}
   .e-main{border-right:0}
 }
-@media (min-width:1001px){.e-top .e-btn[data-e=fields]{display:none}}
 @media (max-width:640px){.e-top{gap:6px;flex-wrap:wrap}.e-back{font-size:12px}.e-status{display:none}.e-btn{padding:0 12px;height:36px;font-size:12px}.e-pub{height:36px;padding:0 16px}.e-two{grid-template-columns:1fr}.prose .fig-side.sz-p,.prose .fig-side.sz-m,.prose .fig-side.sz-g{width:min(240px,70%)}}
 @media (max-width:640px){.e-side{top:104px}.e-top{padding-block:8px}}
 
