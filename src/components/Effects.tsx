@@ -208,8 +208,8 @@ export function RailFx({ tog0, tog1 }: { tog0: string; tog1: string }) {
     };
     toggle.addEventListener('click', onToggle);
     const ctx = reduced ? null : gsap.context(() => {
-      gsap.from('.theme-head > *', { y: 24, opacity: 0, duration: 0.45, stagger: 0.04, ease: 'power3.out', clearProps: 'all' });
-      gsap.from(rail.children, { x: 70, opacity: 0, duration: 0.5, stagger: 0.04, ease: 'power3.out', delay: 0.03, clearProps: 'all', onComplete: update });
+      gsap.from('.theme-head > *', { y: 10, opacity: 0, duration: 0.25, stagger: 0.02, ease: 'power3.out', clearProps: 'all' });
+      gsap.from(rail.children, { opacity: 0, duration: 0.25, stagger: 0.02, ease: 'power2.out', clearProps: 'all', onComplete: update });
     });
     return () => {
       prev.removeEventListener('click', onPrev); next.removeEventListener('click', onNext); rail.removeEventListener('scroll', update); removeEventListener('resize', update);

@@ -7,7 +7,7 @@ export function NavLinks({ themes }: { themes: { slug: string; name: string }[] 
   return (
     <nav className="nav" aria-label="Temas">
       {themes.map(t => (
-        <Link key={t.slug} href={`/${t.slug}`} data-category={t.name} aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.name}</Link>
+        <Link key={t.slug} prefetch href={`/${t.slug}`} data-category={t.name} aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.name}</Link>
       ))}
     </nav>
   );
