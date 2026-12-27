@@ -408,7 +408,7 @@ export function mountAdmin(env0) {
   const sideHtml = () => `
     <details open><summary>Básico</summary>
       <div class="a-field"><label for="e-syn">Subtítulo (sinopse) — opcional</label><textarea id="e-syn" data-ef="synopsis" rows="3" maxlength="180">${esc(E.synopsis)}</textarea><p class="a-hint"><span id="e-syn-c">${E.synopsis.length}</span>/180 caracteres. Opcional. Se escrever, aparece nos cards e na abertura do artigo.</p></div>
-      <div class="a-field"><label for="e-tema">Tema</label><select id="e-tema" data-ef="slug">${Object.entries(THEMES).map(([s, t]) => `<option value="${s}"${E.slug === s ? ' selected' : ''}>${t.name}</option>`).join('')}</select></div>
+      <div class="a-field"><span class="a-lab">Tema</span><div class="e-themes">${Object.entries(THEMES).map(([s, t]) => `<button type="button" class="e-theme${E.slug === s ? ' on' : ''}" data-theme="${s}"><i style="background:${TCOL[s]}"></i>${t.name}</button>`).join('')}</div></div>
       <div class="a-field"><label for="e-tipo">Tipo</label><select id="e-tipo" data-ef="type">${TYPES.map(t => `<option${E.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     </details>
     <details><summary>Capa</summary><div id="s-cover"></div></details>
@@ -695,6 +695,7 @@ export function mountAdmin(env0) {
       if (t.closest('#e-cover')) { const r = $('#e-cover').getBoundingClientRect(); E.focus = [Math.round((ev.clientX - r.left) / r.width * 100), Math.round((ev.clientY - r.top) / r.height * 100)]; paintCover(); touch(); }
       return;
     }
+    if (b.dataset.theme) { E.slug = b.dataset.theme; if (!E.colorTouched) E.color = TCOL[E.slug]; adminEl.querySelectorAll('.e-theme').forEach(x => x.classList.toggle('on', x === b)); paintColor(); touch(); return; }
     const k = b.dataset.e;
     if (k === 'back') { leaveEditor(''); }
     else if (k === 'mcancel') b.closest('.e-modal').remove();
