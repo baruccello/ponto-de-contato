@@ -455,6 +455,7 @@ export function mountAdmin(env0) {
         <span class="e-sp"></span><button type="button" class="e-btn" data-e="fields">Campos</button><button type="button" class="e-btn" data-e="preview">Visualizar</button><button type="button" class="e-btn" data-e="draft">Salvar rascunho</button><button type="button" class="a-btn e-pub" data-e="publish">Publicar</button></header>
       <div class="e-layout"><main class="e-main"><div class="e-page">
         <label class="sr" for="e-title">Título</label><textarea id="e-title" rows="1" placeholder="Título do artigo" data-ef="title">${esc(E.title)}</textarea>
+        <label class="sr" for="e-sub">Subtítulo</label><textarea id="e-sub" rows="1" placeholder="Subtítulo (opcional)" maxlength="180" data-ef="synopsis">${esc(E.synopsis)}</textarea>
         <div class="prose empty" id="e-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo" spellcheck="true">${E.html || '<p><br></p>'}</div>
         <p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button></p>
       </div></main>
@@ -462,7 +463,7 @@ export function mountAdmin(env0) {
       <div id="e-host"></div></div>`;
     normalizeBody(bodyEl());
     paintCover(); paintColor(); paintAuthors(); paintMin(); syncNotes.sig = null; syncNotes(); paintNotes(); paintVersions();
-    const t = $('#e-title'); const fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit);
+    const t = $('#e-title'); const fit = el => () => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }; fit(t)(); t.addEventListener('input', fit(t)); const sub = $('#e-sub'); fit(sub)(); sub.addEventListener('input', fit(sub));
     (E.title ? bodyEl() : t).focus({ preventScroll: true });
     adminEl.scrollTop = 0;
   }
@@ -727,7 +728,7 @@ export function mountAdmin(env0) {
     if (A.step !== 'painel' || P.page !== 'editor') return;
     const t = ev.target;
     if (t.dataset && t.dataset.ef) {
-      const k = t.dataset.ef; E[k] = t.value; if (k === 'synopsis') $('#e-syn-c').textContent = t.value.length; touch();
+      const k = t.dataset.ef; E[k] = t.value; if (k === 'synopsis') { const c = $('#e-syn-c'); if (c) c.textContent = t.value.length; const other = t.id === 'e-sub' ? $('#e-syn') : $('#e-sub'); if (other) other.value = t.value; } touch();
     } else if (t.id === 'e-color') { E.colorTouched = true; E.color = t.value; paintColor(); touch(); }
     else if (t.id === 'e-hex') { let v = t.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (hexOk(v)) { E.colorTouched = true; E.color = v.toLowerCase(); const s = $('#s-color'); const keep = t.selectionStart; paintColor(); const h = $('#e-hex'); h.focus(); h.setSelectionRange(keep, keep); touch(); } }
     else if (t.id === 'e-body') { normalizeBody(t); syncNotes(); touch(); }
