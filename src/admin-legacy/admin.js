@@ -393,7 +393,6 @@ export function mountAdmin(env0) {
   const pending = () => {
     const p = [];
     if (!E.title.trim()) p.push('Escreva o título.');
-    if (!E.synopsis.trim()) p.push('Escreva a sinopse.');
     if (!E.cover) p.push('Envie a capa.');
     if (!E.authors.length) p.push('Defina a autoria.');
     if (!hexOk(E.color)) p.push('Escolha a cor do artigo.');
@@ -403,7 +402,7 @@ export function mountAdmin(env0) {
   /* ----- partes da barra lateral ----- */
   const sideHtml = () => `
     <details open><summary>Básico</summary>
-      <div class="a-field"><label for="e-syn">Sinopse</label><textarea id="e-syn" data-ef="synopsis" rows="3" maxlength="180">${esc(E.synopsis)}</textarea><p class="a-hint"><span id="e-syn-c">${E.synopsis.length}</span>/180 caracteres. Aparece nos cards e na abertura.</p></div>
+      <div class="a-field"><label for="e-syn">Subtítulo (sinopse) — opcional</label><textarea id="e-syn" data-ef="synopsis" rows="3" maxlength="180">${esc(E.synopsis)}</textarea><p class="a-hint"><span id="e-syn-c">${E.synopsis.length}</span>/180 caracteres. Opcional. Se escrever, aparece nos cards e na abertura do artigo.</p></div>
       <div class="a-field"><label for="e-tema">Tema</label><select id="e-tema" data-ef="slug">${Object.entries(THEMES).map(([s, t]) => `<option value="${s}"${E.slug === s ? ' selected' : ''}>${t.name}</option>`).join('')}</select></div>
       <div class="a-field"><label for="e-tipo">Tipo</label><select id="e-tipo" data-ef="type">${TYPES.map(t => `<option${E.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     </details>
@@ -423,7 +422,7 @@ export function mountAdmin(env0) {
     $('#s-cover').innerHTML = `<label class="a-file e-up"><input type="file" accept="image/*" data-e-file="cover">${E.cover ? 'Trocar capa' : 'Enviar capa'}</label>
       ${E.cover ? `<p class="a-hint">Clique na imagem para escolher o ponto de foco. É o que fica visível quando a capa é cortada.</p>
       <div class="e-cover" id="e-cover" role="button" tabindex="0" aria-label="Escolher o ponto de foco da capa" style="background-image:url(${E.cover})"><i style="left:${x}%;top:${y}%"></i></div>
-      <div class="e-crops"><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:3/2"></div><figcaption>Card</figcaption></figure><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:16/9"></div><figcaption>Página inicial</figcaption></figure></div>` : '<p class="a-hint">Uma imagem grande e nítida, de preferência na horizontal.</p>'}`;
+      <div class="e-crops"><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:3/2"></div><figcaption>Card</figcaption></figure><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:16/9"></div><figcaption>Página inicial</figcaption></figure></div>` : '<p class="a-hint">Clique no botão verde para enviar a imagem de capa. Uma imagem grande e nítida, de preferência na horizontal.</p>'}`;
   };
   const paintColor = () => {
     const ok = hexOk(E.color), rgb = ok ? hexToRgb(E.color) : [111, 117, 90], rw = ratio(rgb, [255, 255, 255]), rb = ratio(rgb, [17, 17, 17]), best = Math.max(rw, rb), ink = inkFor(rgb);

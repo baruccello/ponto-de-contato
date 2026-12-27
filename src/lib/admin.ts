@@ -63,7 +63,7 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
 
   if (status === 'publicado') {
     const miss: string[] = [];
-    if (!title) miss.push('título'); if (!synopsis) miss.push('sinopse'); if (!cover) miss.push('capa'); if (!authors.length) miss.push('autoria'); if (!color) miss.push('cor');
+    if (!title) miss.push('título'); if (!cover) miss.push('capa'); if (!authors.length) miss.push('autoria'); if (!color) miss.push('cor');
     if (wordsIn(html) < 5) miss.push('texto');
     if (miss.length) throw new HttpError(400, 'Falta para publicar: ' + miss.join(', ') + '.');
   }
