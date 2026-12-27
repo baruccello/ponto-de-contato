@@ -1,0 +1,158 @@
+{
+ "themes": {
+  "filosofia": {
+   "key": "fil",
+   "items": [
+    [
+     "A arte de prestar atenção ao mundo",
+     "O que deixamos de perceber quando tudo exige a nossa atenção.",
+     8
+    ],
+    [
+     "O que a pressa faz com o juízo",
+     "Decidir depressa tem um custo que quase nunca entra na conta.",
+     6,
+     "Ensaio"
+    ],
+    [
+     "A amizade segundo os antigos",
+     "Por que os gregos tratavam o amigo como assunto de filosofia.",
+     9
+    ],
+    [
+     "Elogio da dúvida honesta",
+     "Duvidar bem é uma forma de levar a sério aquilo que se pergunta.",
+     7
+    ],
+    [
+     "Sobre habitar um lugar",
+     "Morar é diferente de ocupar, e a diferença diz muito sobre nós.",
+     5
+    ]
+   ]
+  },
+  "teologia": {
+   "key": "teo",
+   "items": [
+    [
+     "A Tradição como memória viva",
+     "Receber, guardar e transmitir são movimentos de um mesmo gesto.",
+     12
+    ],
+    [
+     "Tomás de Aquino e a ordem do amor",
+     "Há uma hierarquia no querer, e ela não diminui ninguém.",
+     10
+    ],
+    [
+     "O silêncio na liturgia",
+     "As pausas também rezam, e vale a pena perguntar o que dizem.",
+     6
+    ],
+    [
+     "Graça e natureza, uma conversa antiga",
+     "Como a tradição pensou o que é dado e o que é recebido.",
+     11,
+     "Tradução"
+    ],
+    [
+     "Ler os Padres hoje",
+     "Um convite a começar pelas fontes, sem pressa e sem medo.",
+     8
+    ]
+   ]
+  },
+  "musica": {
+   "key": "mus",
+   "items": [
+    [
+     "O que se ouve numa pausa",
+     "O silêncio escrito na partitura também pede intérprete.",
+     5
+    ],
+    [
+     "Bach e a paciência da forma",
+     "Uma fuga ensina a acompanhar várias vozes sem perder nenhuma.",
+     9,
+     "Resenha"
+    ],
+    [
+     "O órgão e o espaço",
+     "Há instrumentos que só existem por inteiro dentro de um edifício.",
+     7
+    ],
+    [
+     "Canções que envelhecem bem",
+     "O que faz uma melodia continuar dizendo coisas novas.",
+     6
+    ],
+    [
+     "Escutar um disco inteiro",
+     "A ordem das faixas é uma narrativa que aprendemos a pular.",
+     4
+    ]
+   ]
+  },
+  "cinema": {
+   "key": "cin",
+   "items": [
+    [
+     "A luz como personagem",
+     "Antes de qualquer fala, a fotografia já contou alguma coisa.",
+     7
+    ],
+    [
+     "O limiar e a porta aberta",
+     "Por que tantos filmes terminam alguém diante de uma passagem.",
+     6
+    ],
+    [
+     "O rosto em primeiro plano",
+     "O close pede do espectador uma atenção quase indiscreta.",
+     8,
+     "Entrevista"
+    ],
+    [
+     "Montagem e memória",
+     "Cortar e juntar é também o modo como lembramos.",
+     10
+    ],
+    [
+     "Filmes que sabem esperar",
+     "A duração pode ser a parte mais generosa de um plano.",
+     5
+    ]
+   ]
+  },
+  "cultura": {
+   "key": "cul",
+   "items": [
+    [
+     "O retorno do objeto impresso",
+     "O papel voltou a ser escolha, e isso muda a leitura.",
+     6
+    ],
+    [
+     "A praça e a tela",
+     "Onde a conversa pública acontece decide o tom que ela toma.",
+     8
+    ],
+    [
+     "O pôster como pensamento",
+     "Uma imagem de rua precisa argumentar em poucos segundos.",
+     5
+    ],
+    [
+     "Colecionar na era do infinito",
+     "Quando tudo está disponível, escolher vira um gesto de autoria.",
+     7
+    ],
+    [
+     "O humor como crítica",
+     "Rir de algo às vezes é o começo de entendê-lo.",
+     6
+    ]
+   ]
+  }
+ }
+}
