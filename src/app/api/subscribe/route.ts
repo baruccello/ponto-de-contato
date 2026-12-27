@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { one } from '@/lib/db';
 import { getSubscribeCfg } from '@/lib/content';
 import { SUB_COOKIE, makeSubToken, hashIp, allow, verifyTurnstile, syncPending } from '@/lib/subscribe';
+import { sendMail } from '@/lib/mail';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,17 @@ export async function POST(req: Request) {
      returning (xmax = 0) as inserted`,
     [email, email.toLowerCase(), digits ? '+55' + digits : null, theme, article, origin, consentText, hashIp(ip)]);
 
-  if (row?.inserted) after(async () => { try { await syncPending(); } catch (e) { console.error('Planilha:', e); } });
+  if (row?.inserted) after(async () => {
+    try { await syncPending(); } catch (e) { console.error('Planilha:', e); }
+    try {
+      const base = (process.env.BETTER_AUTH_URL || '').replace(/\/$/, '');
+      await sendMail({
+        to: email,
+        subject: 'Você entrou para o Ponto de Contato',
+        text: `Olá.\n\nSeu cadastro no Ponto de Contato foi confirmado. A partir de agora, você recebe os novos artigos e conteúdos da nossa comunidade: teologia, filosofia, música, cinema e cultura, sem senso comum e sem medo de perguntar.\n\n${base ? `Leia os textos em ${base}\n\n` : ''}Se você não fez este cadastro, ignore este e-mail.`
+      });
+    } catch (e) { console.error('Boas-vindas:', e); }
+  });
 
   (await cookies()).set(SUB_COOKIE, makeSubToken(), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 365 });
   return NextResponse.json({ ok: true, duplicate: !row?.inserted });
