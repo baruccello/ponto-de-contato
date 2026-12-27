@@ -338,3 +338,9 @@
 .e-theme i{width:14px;height:14px;border-radius:3px;flex:none}
 .e-theme:hover{transform:translateY(-1px)}
 .e-theme.on{border-color:#111;box-shadow:inset 0 0 0 1px #111;font-weight:600}
+
+.e-fields-btn{display:grid;place-items:center;width:44px;padding:0}
+.e-fields-btn svg{transition:transform .3s var(--ease)}
+.e-app.fields .e-fields-btn{background:#285d5c;border-color:#285d5c;color:#fff}
+.e-app.fields .e-fields-btn svg{transform:rotate(180deg)}
+.e-side{transition:transform .3s var(--ease),opacity .3s var(--ease)}
