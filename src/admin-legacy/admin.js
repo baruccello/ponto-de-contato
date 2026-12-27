@@ -280,7 +280,7 @@ export function mountAdmin(env0) {
     else if (P.page === 'perfil') main = perfilHtml();
     else main = `<div class="p-head"><h2>${viewTitle()}</h2><span class="p-count">${list.length} ${list.length === 1 ? 'artigo' : 'artigos'}</span></div>
       <div class="p-filters">
-        <label class="sr" for="f-tipo">Tipo</label><select id="f-tipo"><option value="">Todos os tipos</option>${TYPES.map(t => `<option${P.tipo === t ? ' selected' : ''}>${t}</option>`).join('')}<option value="__add">+ Adicionar novo tipo</option></select>
+        <label class="sr" for="f-tipo">Tipo</label><select id="f-tipo"><option value="">Todos os tipos</option>${TYPES.map(t => `<option${P.tipo === t ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="f-newtype"><input id="f-newtype" type="text" placeholder="+ Novo tipo" maxlength="24" aria-label="Nome do novo tipo"><button type="button" id="f-addtype">Adicionar</button></span>
         <details class="f-authors"><summary>${P.autor && P.autor !== '__none' ? esc(P.autor) : 'Todos os autores'}</summary><div class="f-menu">
           <button type="button" data-author="">Todos os autores</button>
           ${authors.map(p => `<button type="button" data-author="${esc(p.name)}"><span class="ava sm"${p.photo ? ` style="background-image:url(${p.photo})"` : ''}>${p.photo ? '' : initial(p.name)}</span>${esc(p.name)}</button>`).join('')}
@@ -340,14 +340,14 @@ export function mountAdmin(env0) {
     if (P.confirm) adminEl.querySelector('[data-cancel]').focus();
   });
   adminEl.addEventListener('input', e => { if (A.step === 'painel' && e.target.id === 'p-q') { P.q = e.target.value; paintPanel(); keepFocus('#p-q'); } });
-  adminEl.addEventListener('click', e => { const b = e.target.closest('[data-author]'); if (b && A.step === 'painel') { P.autor = b.dataset.author; paintPanel(); } });
+  adminEl.addEventListener('click', async e => { if (e.target.id === 'f-addtype') { const inp = $('#f-newtype'); const n = (inp.value || '').trim(); if (!n) { inp.focus(); return; } try { await aapi('types', { method: 'POST', json: { name: n } }); TYPES.push(n); P.tipo = n; paintPanel(); } catch (err) { inp.focus(); } return; } const b = e.target.closest('[data-author]'); if (b && A.step === 'painel') { P.autor = b.dataset.author; paintPanel(); } });
   adminEl.addEventListener('change', async e => {
-    if (e.target.id === 'f-tipo' && e.target.value === '__add') { const n = (prompt('Nome do novo tipo:') || '').trim(); if (n) { try { await aapi('types', { method: 'POST', json: { name: n } }); TYPES.push(n); P.tipo = n; } catch (err) { alert('Não foi possível adicionar o tipo.'); } } paintPanel(); return; }
+
     if (A.step !== 'painel') return;
     const m = { 'f-tipo': 'tipo', 'f-autor': 'autor', 'f-ord': 'sort' }[e.target.id]; if (!m) return;
     P[m] = e.target.value; paintPanel(); keepFocus('#' + e.target.id);
   });
-  adminEl.addEventListener('keydown', e => { if (A.step === 'painel' && e.key === 'Escape') { if (P.confirm) { P.confirm = null; paintPanel(); } else if (P.drawer) { P.drawer = false; paintPanel(); } } });
+  adminEl.addEventListener('keydown', e => { if (e.target.id === 'f-newtype' && e.key === 'Enter') { e.preventDefault(); $('#f-addtype').click(); return; } if (A.step === 'painel' && e.key === 'Escape') { if (P.confirm) { P.confirm = null; paintPanel(); } else if (P.drawer) { P.drawer = false; paintPanel(); } } });
 
   /* ---------- Admin: editor de artigos (etapa 3, simulado) ---------- */
   const todayIso = () => new Date().toISOString().slice(0, 10);
