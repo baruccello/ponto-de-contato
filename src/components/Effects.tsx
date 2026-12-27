@@ -53,7 +53,7 @@ export function SiteEffects({ themes, latest, labels }: Props) {
   useEffect(() => {
     const d = $<HTMLDialogElement>('#dialog');
     if (d?.open) d.close();
-    if (!location.hash) scrollTop();
+    document.body.classList.remove('page-leaving'); if (!location.hash) scrollTop();
     else setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) { if (lenis) lenis.scrollTo(el, { offset: -innerHeight * 0.3, immediate: true, force: true }); else el.scrollIntoView({ block: 'center' }); } }, 60);
     const meter = $('#progress'); if (meter) meter.style.transform = `scaleX(${progressValue()})`;
   }, [path]);
@@ -131,6 +131,15 @@ export function SiteEffects({ themes, latest, labels }: Props) {
       if (link && dialog.open && dialog.contains(link)) dialog.close();
       if (link && link.getAttribute('href') === path && !link.hash && !event.metaKey && !event.ctrlKey) { event.preventDefault(); if (lenis) lenis.scrollTo(0); else scrollTo({ top: 0, behavior: 'smooth' }); return; }
       const href = (t.closest('[data-href]') as HTMLElement | null)?.dataset.href;
+      const dest = link?.getAttribute('href') || href || '';
+      if (dest.startsWith('/artigo/') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !reduced?.matches) {
+        event.preventDefault();
+        const card = t.closest('.card, .hero') as HTMLElement | null;
+        card?.classList.add('opening');
+        document.body.classList.add('page-leaving');
+        setTimeout(() => router.push(dest), 300);
+        return;
+      }
       if (href && !link) { router.push(href); return; }
       const target = t.closest('[data-action]') as HTMLElement | null;
       if (!target) return;

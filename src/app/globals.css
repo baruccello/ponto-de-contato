@@ -523,3 +523,7 @@ html[data-theme=dark] :is(.row,.index) .by-mini .ava{--on:var(--black)}
 /* peças que continuam claras sobre as imagens: a letra segue escura */
 html[data-theme=dark] :is(.r-bar a,.fig-card){color:#111}
 html[data-theme=dark] .fig-card figcaption{color:#35332f}
+
+/* abertura de artigo: o card respira e a tela sai suave */
+.card.opening,.hero.opening{transform:scale(.985);opacity:.85;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+body.page-leaving main,body.page-leaving .sheet{opacity:.35;transform:translateY(8px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
