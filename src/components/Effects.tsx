@@ -32,7 +32,7 @@ export function SiteEffects({ themes, latest, labels }: Props) {
     const reduced = reducedMq()?.matches;
     let tick: ((t: number) => void) | null = null;
     if (!reduced && !lenis) {
-      lenis = new Lenis({ lerp: 0.1 });
+      lenis = new Lenis({ lerp: 0.16 });
       lenis.on('scroll', () => ScrollTrigger.update());
       tick = t => lenis!.raf(t * 1000);
       gsap.ticker.add(tick);
@@ -72,7 +72,7 @@ export function SiteEffects({ themes, latest, labels }: Props) {
     const show = (title: string, html: string, accent?: string) => {
       heading.textContent = title; body.innerHTML = html;
       dialog.style.setProperty('--accent', accent || 'var(--black)');
-      if (!dialog.open) { dialog.showModal(); lenis?.stop(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', clearProps: 'all' }); }
+      if (!dialog.open) { dialog.showModal(); lenis?.stop(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'all' }); }
       else (dialog.querySelector('.dialog-head button') as HTMLElement).focus();
       dialog.scrollTop = 0;
     };
@@ -156,15 +156,15 @@ export function HeroFx() {
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const hero = $('.hero'); if (!hero) return;
     const ctx = gsap.context(() => {
-      gsap.from('.plaque', { y: 36, opacity: 0, duration: 1, ease: 'power3.out', delay: 0.25, clearProps: 'all' });
-      gsap.from('.plaque > *', { y: 18, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.4, stagger: 0.09, clearProps: 'all' });
-      gsap.from('.hero-media', { opacity: 0, duration: 1.2, ease: 'power2.out', clearProps: 'all' });
+      gsap.from('.plaque', { y: 36, opacity: 0, duration: 0.55, ease: 'power3.out', delay: 0.05, clearProps: 'all' });
+      gsap.from('.plaque > *', { y: 18, opacity: 0, duration: 0.45, ease: 'power3.out', delay: 0.12, stagger: 0.04, clearProps: 'all' });
+      gsap.from('.hero-media', { opacity: 0, duration: 0.6, ease: 'power2.out', clearProps: 'all' });
       gsap.fromTo('.hero-media img', { scale: 1.08, yPercent: -1 }, { scale: 1.08, yPercent: 3.5, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top 15%', end: 'bottom top', scrub: true } });
-      gsap.from('.shelf .card', { y: 28, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'all', scrollTrigger: { trigger: '.shelf', start: 'top 90%' } });
+      gsap.from('.shelf .card', { y: 28, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power3.out', clearProps: 'all', scrollTrigger: { trigger: '.shelf', start: 'top 90%' } });
     });
     let off = () => {};
     if (fine) {
-      const dx = gsap.quickTo('.drift', 'x', { duration: 1, ease: 'power3' }), dy = gsap.quickTo('.drift', 'y', { duration: 1, ease: 'power3' });
+      const dx = gsap.quickTo('.drift', 'x', { duration: 0.55, ease: 'power3' }), dy = gsap.quickTo('.drift', 'y', { duration: 0.55, ease: 'power3' });
       gsap.set('.drift', { scale: 1.025 });
       const move = (e: PointerEvent) => { const r = hero.getBoundingClientRect(); dx((0.5 - (e.clientX - r.left) / r.width) * 16); dy((0.5 - (e.clientY - r.top) / r.height) * 10); };
       const leave = () => { dx(0); dy(0); };
@@ -202,14 +202,14 @@ export function RailFx({ tog0, tog1 }: { tog0: string; tog1: string }) {
       (toggle.querySelector('span') as HTMLElement).textContent = open ? tog0 : tog1;
       index.hidden = !open; ScrollTrigger.refresh(); lenis?.resize();
       if (!open) return;
-      if (!reduced) gsap.from(index.children, { y: 30, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'all' });
+      if (!reduced) gsap.from(index.children, { y: 30, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power3.out', clearProps: 'all' });
       const h = ($('header') as HTMLElement).offsetHeight + 16;
-      if (lenis) lenis.scrollTo(toggle, { offset: -h, duration: 1.1 }); else scrollBy({ top: toggle.getBoundingClientRect().top - h, behavior: reduced ? 'auto' : 'smooth' });
+      if (lenis) lenis.scrollTo(toggle, { offset: -h, duration: 0.6 }); else scrollBy({ top: toggle.getBoundingClientRect().top - h, behavior: reduced ? 'auto' : 'smooth' });
     };
     toggle.addEventListener('click', onToggle);
     const ctx = reduced ? null : gsap.context(() => {
-      gsap.from('.theme-head > *', { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'all' });
-      gsap.from(rail.children, { x: 70, opacity: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out', delay: 0.1, clearProps: 'all', onComplete: update });
+      gsap.from('.theme-head > *', { y: 24, opacity: 0, duration: 0.45, stagger: 0.04, ease: 'power3.out', clearProps: 'all' });
+      gsap.from(rail.children, { x: 70, opacity: 0, duration: 0.5, stagger: 0.04, ease: 'power3.out', delay: 0.03, clearProps: 'all', onComplete: update });
     });
     return () => {
       prev.removeEventListener('click', onPrev); next.removeEventListener('click', onNext); rail.removeEventListener('scroll', update); removeEventListener('resize', update);
