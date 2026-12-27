@@ -380,7 +380,7 @@ body.reading{padding:var(--sheet-m)}
 /* tipo do conteúdo na lista de artigos */
 .index .pill{border:1px solid var(--black);font-size:11px;white-space:nowrap}
 /* barra de progresso */
-.progress{position:fixed;z-index:20;left:0;right:0;top:0;height:3px;background:var(--brand);box-shadow:0 0 0 1px #fff;transform:scaleX(0);transform-origin:left;pointer-events:none}
+.progress{position:fixed;z-index:20;left:0;right:0;top:0;height:3px;background:#111111;box-shadow:0 0 0 1px #fff;transform:scaleX(0);transform-origin:left;pointer-events:none}
 /* ---------- Sobre ---------- */
 .about-page{padding-top:28px;padding-bottom:72px;min-height:60svh}
 .about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,96px);align-items:stretch}
@@ -518,7 +518,7 @@ html[data-theme=dark] .reader{--mark:color-mix(in srgb,var(--theme) 45%,#fff)!im
 html[data-theme=dark] .priv-note{background:rgb(255 255 255/.07)}
 html[data-theme=dark] .about-slot{border-color:var(--gray);color:var(--muted)}
 html[data-theme=dark] dialog::backdrop{background:rgb(0 0 0/.66)}
-html[data-theme=dark] .progress{box-shadow:0 0 0 1px #141413}
+html[data-theme=dark] .progress{background:#ffffff;box-shadow:0 0 0 1px #141413}
 html[data-theme=dark] :is(.row,.index) .by-mini .ava{--on:var(--black)}
 /* peças que continuam claras sobre as imagens: a letra segue escura */
 html[data-theme=dark] :is(.r-bar a,.fig-card){color:#111}
