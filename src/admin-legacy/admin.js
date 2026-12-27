@@ -454,10 +454,10 @@ export function mountAdmin(env0) {
       <header class="e-top"><button type="button" class="p-act e-back" data-e="back">← Voltar aos artigos</button><span class="e-status" id="e-status" role="status">${E.saved ? 'Salvo às ' + E.saved : 'Novo texto'}</span>
         <span class="e-sp"></span><button type="button" class="e-btn" data-e="fields">Campos</button><button type="button" class="e-btn" data-e="preview">Visualizar</button><button type="button" class="e-btn" data-e="draft">Salvar rascunho</button><button type="button" class="a-btn e-pub" data-e="publish">Publicar</button></header>
       <div class="e-layout"><main class="e-main"><div class="e-page">
-        <label class="sr" for="e-title">Título</label><textarea id="e-title" rows="1" placeholder="Título do artigo" data-ef="title">${esc(E.title)}</textarea>
-        <label class="sr" for="e-sub">Subtítulo</label><textarea id="e-sub" rows="1" placeholder="Subtítulo (opcional)" maxlength="180" data-ef="synopsis">${esc(E.synopsis)}</textarea>
-        <div class="prose empty" id="e-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo" spellcheck="true">${E.html || '<p><br></p>'}</div>
-        <p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button></p>
+        <div class="e-field"><span class="e-tag">Título</span><label class="sr" for="e-title">Título</label><textarea id="e-title" rows="1" placeholder="Título do artigo" data-ef="title">${esc(E.title)}</textarea>
+        </div><div class="e-field"><span class="e-tag">Subtítulo</span><label class="sr" for="e-sub">Subtítulo</label><textarea id="e-sub" rows="1" placeholder="Subtítulo (opcional)" maxlength="180" data-ef="synopsis">${esc(E.synopsis)}</textarea>
+        </div><div class="e-field"><span class="e-tag">Corpo</span><div class="prose empty" id="e-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo" spellcheck="true">${E.html || '<p><br></p>'}</div>
+        </div><p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button></p>
       </div></main>
       <aside class="e-side" id="e-side" aria-label="Campos do artigo">${sideHtml()}</aside></div>
       <div id="e-host"></div></div>`;
