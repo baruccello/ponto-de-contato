@@ -137,7 +137,7 @@ export function SiteEffects({ themes, latest, labels }: Props) {
         const card = t.closest('.card, .hero') as HTMLElement | null;
         card?.classList.add('opening');
         document.body.classList.add('page-leaving');
-        setTimeout(() => router.push(dest), 120);
+        router.push(dest);
         return;
       }
       if (href && !link) { router.push(href); return; }
