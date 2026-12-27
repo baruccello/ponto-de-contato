@@ -320,11 +320,11 @@ body.reading{padding:var(--sheet-m)}
   .flink .icon{transform:none;transition:opacity .25s}
   .to-top:hover .icon{transform:none}
 }
-.reader .r-intro>*{animation:r-in .5s var(--ease) backwards}
-.reader .r-cover img{animation:r-cover-in .8s var(--ease) backwards}
-.reader .glass{animation:r-in .55s var(--ease) .18s backwards}
+.reader .r-intro>*{animation:r-in .3s var(--ease) backwards}
+.reader .r-cover img{animation:r-cover-in .45s var(--ease) backwards}
+.reader .glass{animation:r-in .35s var(--ease) .08s backwards}
 @keyframes r-cover-in{from{opacity:0;transform:scale(1.04)}}
-.reader .r-intro>:nth-child(2){animation-delay:.05s}.reader .r-intro>:nth-child(3){animation-delay:.1s}.reader .r-intro>:nth-child(4){animation-delay:.15s}.reader .r-intro>:nth-child(n+5){animation-delay:.2s}
+.reader .r-intro>:nth-child(2){animation-delay:.03s}.reader .r-intro>:nth-child(3){animation-delay:.06s}.reader .r-intro>:nth-child(4){animation-delay:.09s}.reader .r-intro>:nth-child(n+5){animation-delay:.12s}
 @keyframes r-in{from{opacity:0;transform:translateY(16px)}}
 .r-end .label{font-size:11.5px;font-weight:500;letter-spacing:.02em;border-top:1px solid var(--black);padding-top:14px;margin-bottom:6px}
 .r-end .row{font-size:28px}
@@ -525,5 +525,5 @@ html[data-theme=dark] :is(.r-bar a,.fig-card){color:#111}
 html[data-theme=dark] .fig-card figcaption{color:#35332f}
 
 /* abertura de artigo: o card respira e a tela sai suave */
-.card.opening,.hero.opening{transform:scale(.985);opacity:.85;transition:transform .3s var(--ease),opacity .3s var(--ease)}
-body.page-leaving main,body.page-leaving .sheet{opacity:.35;transform:translateY(8px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.card.opening,.hero.opening{transform:scale(.985);opacity:.85;transition:transform .15s var(--ease),opacity .15s var(--ease)}
+body.page-leaving main,body.page-leaving .sheet{opacity:.35;transform:translateY(8px);transition:opacity .15s var(--ease),transform .15s var(--ease)}
