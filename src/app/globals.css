@@ -271,13 +271,16 @@ body.reading{padding:var(--sheet-m)}
 .crumbs a{text-decoration:underline;text-underline-offset:4px}
 .r-intro .pill{font-size:11px;margin-bottom:22px;border-color:currentColor}
 .r-intro h1{margin:0 0 20px;font-size:clamp(40px,min(4.6vw,8svh),76px);text-wrap:balance}
-.r-slot{margin:96px clamp(20px,3vw,48px) 0 0;height:calc(100% - 96px + 9svh)}
+.r-slot{margin:96px clamp(20px,3vw,48px) 0 0;height:calc(100% - 96px)}
 .r-wash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:var(--theme)}
 .reader.still .r-wash{display:none}
-.r-cover{position:fixed;z-index:1;overflow:hidden;margin:0;pointer-events:none;background:var(--theme)}
+.r-cover{position:absolute;z-index:1;overflow:hidden;margin:0;pointer-events:none;background:var(--theme)}
+.r-bg{position:fixed;inset:0;z-index:0;overflow:hidden;margin:0;pointer-events:none;opacity:0;transition:opacity .6s var(--ease)}
+.r-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%);filter:brightness(.55)}
+.reader.reading-body .r-bg{opacity:1}
 .r-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)}
 .r-light{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(120% 75% at 50% var(--ly,30%),rgb(255 244 222/.1),rgb(0 0 0/.34) 48%,rgb(0 0 0/.8) 100%)}
-.r-body{position:relative;z-index:2;padding-bottom:12svh}
+.r-body{position:relative;z-index:2;margin-top:-1px;padding-bottom:12svh}
 .glass{width:min(780px,calc(100% - 24px));margin-inline:auto;background:rgb(255 255 255/.78);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);padding:clamp(40px,7svh,80px) clamp(22px,6vw,86px)}
 .prose{font-family:var(--serif);font-size:clamp(19px,1.45vw,21.5px);line-height:1.72;font-weight:400;font-optical-sizing:auto}
 .prose p{margin:0 0 1.15em;text-wrap:pretty}
@@ -331,7 +334,6 @@ body.reading{padding:var(--sheet-m)}
 /* sem GSAP ou com movimento reduzido: capa parada no topo e folha opaca */
 .reader.still .r-cover{position:absolute}
 .reader.still .r-light{display:none}
-.reader.still .glass{background:var(--white);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (max-width:760px){
   .r-hero{display:block;height:auto;min-height:0}
   .r-intro{border-radius:var(--sheet-r) var(--sheet-r) 0 0;min-height:52svh;padding:76px 22px 22px}
@@ -508,7 +510,6 @@ html[data-theme=dark] :is(.sub-form input[type=email],.sub-form input[type=tel])
 html[data-theme=dark] :is(.sub-box,.sub-gate-in,.sub-ok-inline){background:var(--off-white)}
 html[data-theme=dark] .sub-gate::before{background:linear-gradient(to bottom,rgb(20 20 19/0),#141413)}
 html[data-theme=dark] .glass{background:rgb(20 20 19/.84)}
-html[data-theme=dark] .reader.still .glass{background:#141413}
 html[data-theme=dark] .reader{--mark:color-mix(in srgb,var(--theme) 45%,#fff)!important}
 html[data-theme=dark] .priv-note{background:rgb(255 255 255/.07)}
 html[data-theme=dark] .about-slot{border-color:var(--gray);color:var(--muted)}

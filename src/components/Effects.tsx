@@ -220,44 +220,28 @@ export function RailFx({ tog0, tog1 }: { tog0: string; tog1: string }) {
   return null;
 }
 
-/** Leitura: a capa sai da moldura e ocupa a tela por baixo do texto. */
+/** Leitura: capa estática no topo; ao descer, a foto fica fixa atrás do texto. */
 export function ReaderFx() {
   useEffect(() => {
     const reader = $('.reader') as HTMLElement | null; if (!reader) return;
     document.body.classList.add('reading');
-    const reduced = reducedMq()?.matches;
-    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const still = !!reduced;
-    reader.classList.toggle('still', still);
+    reader.classList.add('still');
     const cover = reader.querySelector('.r-cover') as HTMLElement, slot = reader.querySelector('.r-slot') as HTMLElement;
-    const light = reader.querySelector('.r-light') as HTMLElement, bar = reader.querySelector('.r-bar') as HTMLElement, head = reader.querySelector('.r-hero') as HTMLElement;
-    const box = () => {
+    const bar = reader.querySelector('.r-bar') as HTMLElement, body = reader.querySelector('.r-body') as HTMLElement;
+    const place = () => {
       const r = slot.getBoundingClientRect(), base = reader.getBoundingClientRect();
-      return still ? { top: r.top - base.top, left: r.left - base.left, width: r.width, height: r.height } : { top: r.top + scrollY, left: r.left + scrollX, width: r.width, height: r.height };
+      cover.style.top = `${r.top - base.top}px`; cover.style.left = `${r.left - base.left}px`;
+      cover.style.width = `${r.width}px`; cover.style.height = `${r.height}px`;
     };
-    const place = () => Object.entries(box()).forEach(([k, v]) => { (cover.style as any)[k] = `${v}px`; });
-    place();
+    place(); addEventListener('resize', place);
+    document.fonts.ready.then(place);
     let lastY = 0;
     const onScroll = () => {
-      light.style.setProperty('--ly', `${18 + progressValue() * 64}%`);
+      reader.classList.toggle('reading-body', body.getBoundingClientRect().top < innerHeight * 0.55);
       if (Math.abs(scrollY - lastY) > 8) { bar.classList.toggle('away', scrollY > lastY && scrollY > 200); lastY = scrollY; }
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
-    let ctx: gsap.Context | null = null;
-    if (still) addEventListener('resize', place);
-    else {
-      ctx = gsap.context(() => {
-        const trigger = { trigger: head, start: () => 0, end: () => head.offsetHeight * 0.75, scrub: 0.5, invalidateOnRefresh: true } as any;
-        gsap.fromTo(cover, { top: () => box().top, left: () => box().left, width: () => box().width, height: () => box().height },
-          { top: 0, left: 0, width: () => document.documentElement.clientWidth, height: () => innerHeight + (fine ? 0 : 120), ease: 'none', scrollTrigger: trigger });
-        gsap.fromTo(reader.querySelector('.r-wash'), { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { ...trigger, end: () => head.offsetHeight * 0.18 } });
-        gsap.fromTo(light, { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { ...trigger } });
-        gsap.fromTo(cover.firstElementChild, { scale: 1 }, { scale: 1.16, ease: 'none', scrollTrigger: { trigger: reader.querySelector('.r-body'), start: 'top center', end: 'bottom bottom', scrub: true } });
-      }, reader);
-      ScrollTrigger.refresh();
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
-    }
-    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', place); ctx?.revert(); document.body.classList.remove('reading'); };
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', place); document.body.classList.remove('reading'); };
   }, []);
   return null;
 }

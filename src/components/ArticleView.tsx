@@ -66,6 +66,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
         </div>
         <div className="r-wash" aria-hidden="true" />
         <figure className="r-cover" style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt="" /><div className="r-light" aria-hidden="true" /></figure>
+        <figure className="r-bg" aria-hidden="true" style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt="" /></figure>
         <div className="r-body" id="conteudo" tabIndex={-1}>
           <div className="glass">
             <div className="prose">
