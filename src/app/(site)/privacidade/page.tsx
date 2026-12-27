@@ -18,7 +18,10 @@ export default async function Privacy() {
         {T('pnote') ? <p className="priv-note" id="priv-note">{T('pnote')}</p> : null}
         <div className="priv-body" id="priv-body">
           {[1, 2, 3, 4, 5, 6, 7, 8].filter(n => T(`p${n}t`) || T(`p${n}x`)).map(n => (
-            <div key={n}>{T(`p${n}t`) ? <h2>{T(`p${n}t`)}</h2> : null}{T(`p${n}x`) ? <p><WithPending text={T(`p${n}x`)} /></p> : null}</div>
+            <details key={n} className="faq-item" name="privacidade">
+              <summary>{T(`p${n}t`)}<span aria-hidden="true">+</span></summary>
+              {T(`p${n}x`) ? <p><WithPending text={T(`p${n}x`)} /></p> : null}
+            </details>
           ))}
         </div>
       </section>

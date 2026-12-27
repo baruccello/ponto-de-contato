@@ -528,3 +528,10 @@ html[data-theme=dark] .fig-card figcaption{color:#35332f}
 
 /* abertura de artigo: o card respira e a tela sai suave */
 .card.opening,.hero.opening{transform:scale(.985);opacity:.85;transition:transform .15s var(--ease),opacity .15s var(--ease)}
+
+.faq-item{border-bottom:1px solid var(--gray);animation:r-in .3s var(--ease) backwards}
+.faq-item summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 2px;cursor:pointer;font:300 clamp(20px,2vw,26px)/1.25 var(--serif)}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary span{font:300 26px/1 var(--sans);transition:transform .3s var(--ease);flex:none}
+.faq-item[open] summary span{transform:rotate(45deg)}
+.faq-item p{margin:0 0 24px;max-width:62ch;font-size:16px;line-height:1.7;animation:r-in .3s var(--ease) backwards}

@@ -1,525 +1,525 @@
 [
- {
-  "id": "h-about",
-  "g": "Cabeçalho e rodapé",
-  "l": "Link \"Sobre\" no cabeçalho",
-  "def": "Sobre",
-  "m": false
- },
- {
-  "id": "f-tag",
-  "g": "Cabeçalho e rodapé",
-  "l": "Frase do rodapé",
-  "def": "Um espaço para ler, pensar e encontrar novas perspectivas.",
-  "m": true
- },
- {
-  "id": "f-about",
-  "g": "Cabeçalho e rodapé",
-  "l": "Link \"Sobre\" no rodapé",
-  "def": "Sobre",
-  "m": false
- },
- {
-  "id": "f-contact",
-  "g": "Cabeçalho e rodapé",
-  "l": "Link \"Contato\" no rodapé",
-  "def": "Contato",
-  "m": false
- },
- {
-  "id": "f-privacy",
-  "g": "Cabeçalho e rodapé",
-  "l": "Link \"Privacidade\" no rodapé",
-  "def": "Privacidade",
-  "m": false
- },
- {
-  "id": "f-themes",
-  "g": "Cabeçalho e rodapé",
-  "l": "Título \"Temas\" no rodapé",
-  "def": "Temas",
-  "m": false
- },
- {
-  "id": "f-copy",
-  "g": "Cabeçalho e rodapé",
-  "l": "Direitos autorais",
-  "def": "© 2026 Ponto de Contato",
-  "m": false
- },
- {
-  "id": "f-top",
-  "g": "Cabeçalho e rodapé",
-  "l": "Botão \"Voltar ao topo\"",
-  "def": "Voltar ao topo",
-  "m": false
- },
- {
-  "id": "i-recent",
-  "g": "Página inicial",
-  "l": "Etiqueta do artigo em destaque",
-  "def": "Mais recente",
-  "m": false
- },
- {
-  "id": "i-go",
-  "g": "Página inicial",
-  "l": "Chamada do destaque",
-  "def": "Ler artigo",
-  "m": false
- },
- {
-  "id": "i-latest",
-  "g": "Página inicial",
-  "l": "Título da lista de últimos artigos",
-  "def": "Últimos artigos",
-  "m": false
- },
- {
-  "id": "i-all",
-  "g": "Página inicial",
-  "l": "Link \"Ver todos\"",
-  "def": "Ver todos",
-  "m": false
- },
- {
-  "id": "tog1",
-  "g": "Páginas de tema",
-  "l": "Botão da lista (fechada)",
-  "def": "Ver todos os artigos",
-  "m": false
- },
- {
-  "id": "tog0",
-  "g": "Páginas de tema",
-  "l": "Botão da lista (aberta)",
-  "def": "Recolher a lista",
-  "m": false
- },
- {
-  "id": "t-back",
-  "g": "Páginas de tema e Sobre",
-  "l": "Link \"Voltar ao início\"",
-  "def": "Voltar ao início",
-  "m": false
- },
- {
-  "id": "th-filosofia",
-  "g": "Descrição de cada tema",
-  "l": "Filosofia",
-  "def": "",
-  "m": true,
-  "th": "filosofia"
- },
- {
-  "id": "th-teologia",
-  "g": "Descrição de cada tema",
-  "l": "Teologia",
-  "def": "",
-  "m": true,
-  "th": "teologia"
- },
- {
-  "id": "th-musica",
-  "g": "Descrição de cada tema",
-  "l": "Música",
-  "def": "",
-  "m": true,
-  "th": "musica"
- },
- {
-  "id": "th-cinema",
-  "g": "Descrição de cada tema",
-  "l": "Cinema",
-  "def": "",
-  "m": true,
-  "th": "cinema"
- },
- {
-  "id": "th-cultura",
-  "g": "Descrição de cada tema",
-  "l": "Cultura",
-  "def": "",
-  "m": true,
-  "th": "cultura"
- },
- {
-  "id": "s-title",
-  "g": "Página Sobre",
-  "l": "Título da página",
-  "def": "Sobre",
-  "m": false
- },
- {
-  "id": "s-lede",
-  "g": "Página Sobre",
-  "l": "Chamada (opcional)",
-  "def": "",
-  "m": true
- },
- {
-  "id": "s-wl",
-  "g": "Página Sobre",
-  "l": "Rótulo \"Quem escreve\"",
-  "def": "Quem escreve",
-  "m": false
- },
- {
-  "id": "s-writers",
-  "g": "Página Sobre",
-  "l": "Texto de quem escreve",
-  "def": "O Ponto de Contato é escrito por [PREENCHER: quem escreve, em uma ou duas frases]. Cada texto é assinado, e o nome do autor, no alto do artigo, abre uma pequena apresentação com foto e biografia.",
-  "m": true
- },
- {
-  "id": "s-cl",
-  "g": "Página Sobre",
-  "l": "Rótulo \"Contato\"",
-  "def": "Contato",
-  "m": false
- },
- {
-  "id": "s-contact",
-  "g": "Página Sobre",
-  "l": "Texto de contato",
-  "def": "Sugestões, correções e propostas de texto são bem-vindas.",
-  "m": true
- },
- {
-  "id": "gtitle",
-  "g": "Cadastro de leitores",
-  "l": "Muro: título",
-  "def": "Continue lendo",
-  "m": false
- },
- {
-  "id": "gtext",
-  "g": "Cadastro de leitores",
-  "l": "Muro: texto",
-  "def": "Para continuar a leitura, deixe seu e-mail e seu WhatsApp para receber os próximos conteúdos do Ponto de Contato. Você só precisa fazer isso uma vez neste dispositivo.",
-  "m": true
- },
- {
-  "id": "gconsent",
-  "g": "Cadastro de leitores",
-  "l": "Frase de consentimento",
-  "def": "Aceito receber atualizações do Ponto de Contato por e-mail e WhatsApp e posso sair da lista quando quiser.",
-  "m": true
- },
- {
-  "id": "gbtn",
-  "g": "Cadastro de leitores",
-  "l": "Muro: botão",
-  "def": "Liberar o texto",
-  "m": false
- },
- {
-  "id": "gdone",
-  "g": "Cadastro de leitores",
-  "l": "Muro: aviso ao liberar",
-  "def": "Texto liberado. Boa leitura.",
-  "m": false
- },
- {
-  "id": "stitle",
-  "g": "Cadastro de leitores",
-  "l": "Caixa pequena: título",
-  "def": "Receba os nossos próximos conteúdos.",
-  "m": false
- },
- {
-  "id": "ssub",
-  "g": "Cadastro de leitores",
-  "l": "Caixa pequena: complemento",
-  "def": "Por e-mail ou WhatsApp.",
-  "m": false
- },
- {
-  "id": "sbtn",
-  "g": "Cadastro de leitores",
-  "l": "Caixa pequena: botão que abre o formulário",
-  "def": "Quero receber",
-  "m": false
- },
- {
-  "id": "sbtn2",
-  "g": "Cadastro de leitores",
-  "l": "Caixa pequena: botão de enviar",
-  "def": "Quero receber",
-  "m": false
- },
- {
-  "id": "sok",
-  "g": "Cadastro de leitores",
-  "l": "Confirmação do cadastro",
-  "def": "Pronto. Você vai receber os nossos próximos conteúdos.",
-  "m": false
- },
- {
-  "id": "sdup",
-  "g": "Cadastro de leitores",
-  "l": "Aviso de e-mail já cadastrado",
-  "def": "Você já está na lista. Obrigado.",
-  "m": false
- },
- {
-  "id": "femail",
-  "g": "Cadastro de leitores",
-  "l": "Rótulo do campo e-mail",
-  "def": "E-mail",
-  "m": false
- },
- {
-  "id": "fwa",
-  "g": "Cadastro de leitores",
-  "l": "Rótulo do campo WhatsApp",
-  "def": "WhatsApp com DDD",
-  "m": false
- },
- {
-  "id": "fopt",
-  "g": "Cadastro de leitores",
-  "l": "Marca de campo opcional",
-  "def": "opcional",
-  "m": false
- },
- {
-  "id": "ptitle",
-  "g": "Política de privacidade",
-  "l": "Título da página",
-  "def": "Política de privacidade",
-  "m": false
- },
- {
-  "id": "plede",
-  "g": "Política de privacidade",
-  "l": "Frase de abertura",
-  "def": "Como o Ponto de Contato trata os dados de quem se cadastra para receber os textos.",
-  "m": true
- },
- {
-  "id": "pnote",
-  "g": "Política de privacidade",
-  "l": "Aviso de rascunho (apague para esconder)",
-  "def": "Rascunho do protótipo. Os trechos entre colchetes serão preenchidos antes de o site ir ao ar, e o texto deve ser conferido por um advogado.",
-  "m": true
- },
- {
-  "id": "p1t",
-  "g": "Política de privacidade",
-  "l": "Seção 1: título",
-  "def": "Quem é o responsável",
-  "m": false
- },
- {
-  "id": "p1x",
-  "g": "Política de privacidade",
-  "l": "Seção 1: texto",
-  "def": "[PREENCHER: nome ou razão social, CNPJ ou CPF e endereço do responsável pelo Ponto de Contato]. Contato para assuntos de privacidade: [PREENCHER: e-mail do encarregado].",
-  "m": true
- },
- {
-  "id": "p2t",
-  "g": "Política de privacidade",
-  "l": "Seção 2: título",
-  "def": "Quais dados coletamos",
-  "m": false
- },
- {
-  "id": "p2x",
-  "g": "Política de privacidade",
-  "l": "Seção 2: texto",
-  "def": "E-mail e, se você quiser informar, número de WhatsApp. Também guardamos o tema e o artigo em que você se cadastrou, a data e a hora do cadastro e o registro do seu aceite.",
-  "m": true
- },
- {
-  "id": "p3t",
-  "g": "Política de privacidade",
-  "l": "Seção 3: título",
-  "def": "Para que usamos",
-  "m": false
- },
- {
-  "id": "p3x",
-  "g": "Política de privacidade",
-  "l": "Seção 3: texto",
-  "def": "Para enviar os próximos textos do Ponto de Contato por e-mail e, se você informou o número, por WhatsApp. Não vendemos nem cedemos seus dados para anúncios.",
-  "m": true
- },
- {
-  "id": "p4t",
-  "g": "Política de privacidade",
-  "l": "Seção 4: título",
-  "def": "Base legal",
-  "m": false
- },
- {
-  "id": "p4x",
-  "g": "Política de privacidade",
-  "l": "Seção 4: texto",
-  "def": "Seu consentimento, dado ao marcar a caixa de aceite no formulário. [PREENCHER: confirmação jurídica da base legal].",
-  "m": true
- },
- {
-  "id": "p5t",
-  "g": "Política de privacidade",
-  "l": "Seção 5: título",
-  "def": "Com quem compartilhamos",
-  "m": false
- },
- {
-  "id": "p5x",
-  "g": "Política de privacidade",
-  "l": "Seção 5: texto",
-  "def": "Apenas com os serviços que usamos para guardar os dados e enviar as mensagens: [PREENCHER: lista de serviços, por exemplo hospedagem, banco de dados, planilha e ferramenta de envio].",
-  "m": true
- },
- {
-  "id": "p6t",
-  "g": "Política de privacidade",
-  "l": "Seção 6: título",
-  "def": "Por quanto tempo guardamos",
-  "m": false
- },
- {
-  "id": "p6x",
-  "g": "Política de privacidade",
-  "l": "Seção 6: texto",
-  "def": "Até você pedir para sair da lista ou retirar o consentimento. [PREENCHER: prazo de guarda após a saída].",
-  "m": true
- },
- {
-  "id": "p7t",
-  "g": "Política de privacidade",
-  "l": "Seção 7: título",
-  "def": "Seus direitos",
-  "m": false
- },
- {
-  "id": "p7x",
-  "g": "Política de privacidade",
-  "l": "Seção 7: texto",
-  "def": "Você pode pedir acesso, correção ou exclusão dos seus dados e sair da lista quando quiser, escrevendo para [PREENCHER: e-mail do encarregado]. Todo envio terá um modo simples de cancelar.",
-  "m": true
- },
- {
-  "id": "p8t",
-  "g": "Política de privacidade",
-  "l": "Seção 8: título",
-  "def": "Neste aparelho",
-  "m": false
- },
- {
-  "id": "p8x",
-  "g": "Política de privacidade",
-  "l": "Seção 8: texto",
-  "def": "Depois do cadastro, guardamos no seu navegador uma marca para não pedir seus dados de novo. Ela não identifica você.",
-  "m": true
- },
- {
-  "id": "back",
-  "g": "Leitura do artigo",
-  "l": "Botão de voltar (barra do alto)",
-  "def": "Voltar",
-  "m": false
- },
- {
-  "id": "crumb",
-  "g": "Leitura do artigo",
-  "l": "Caminho: início",
-  "def": "Início",
-  "m": false
- },
- {
-  "id": "by",
-  "g": "Leitura do artigo",
-  "l": "Autoria: \"Por:\"",
-  "def": "Por:",
-  "m": false
- },
- {
-  "id": "trans",
-  "g": "Leitura do artigo",
-  "l": "Autoria: \"traduzido por\"",
-  "def": "traduzido por",
-  "m": false
- },
- {
-  "id": "noauthor",
-  "g": "Leitura do artigo",
-  "l": "Autoria pendente",
-  "def": "autor a definir",
-  "m": false
- },
- {
-  "id": "nodate",
-  "g": "Leitura do artigo",
-  "l": "Data pendente",
-  "def": "Data a definir",
-  "m": false
- },
- {
-  "id": "min",
-  "g": "Leitura do artigo",
-  "l": "Tempo nos cards e listas (depois do número)",
-  "def": "min",
-  "m": false
- },
- {
-  "id": "minread",
-  "g": "Leitura do artigo",
-  "l": "Tempo no artigo (depois do número)",
-  "def": "min de leitura",
-  "m": false
- },
- {
-  "id": "draftimg",
-  "g": "Leitura do artigo",
-  "l": "Aviso de ilustração provisória",
-  "def": "Ilustração provisória",
-  "m": false
- },
- {
-  "id": "fnback",
-  "g": "Leitura do artigo",
-  "l": "Link de cada nota",
-  "def": "Voltar ao texto",
-  "m": false
- },
- {
-  "id": "next",
-  "g": "Leitura do artigo",
-  "l": "Título do próximo artigo",
-  "def": "Continue lendo",
-  "m": false
- },
- {
-  "id": "backto",
-  "g": "Leitura do artigo",
-  "l": "Voltar ao tema (antes do nome do tema)",
-  "def": "Voltar a",
-  "m": false
- },
- {
-  "id": "backhome",
-  "g": "Leitura do artigo",
-  "l": "Voltar ao início (final do artigo)",
-  "def": "Voltar ao início",
-  "m": false
- },
- {
-  "id": "notes",
-  "g": "Leitura do artigo",
-  "l": "Título das notas",
-  "def": "Notas de rodapé",
-  "m": false
- },
- {
-  "id": "refs",
-  "g": "Leitura do artigo",
-  "l": "Título das leituras sugeridas",
-  "def": "Leituras sugeridas",
-  "m": false
- }
+  {
+    "id": "h-about",
+    "g": "Cabeçalho e rodapé",
+    "l": "Link \"Sobre\" no cabeçalho",
+    "def": "Sobre",
+    "m": false
+  },
+  {
+    "id": "f-tag",
+    "g": "Cabeçalho e rodapé",
+    "l": "Frase do rodapé",
+    "def": "Um espaço para ler, pensar e encontrar novas perspectivas.",
+    "m": true
+  },
+  {
+    "id": "f-about",
+    "g": "Cabeçalho e rodapé",
+    "l": "Link \"Sobre\" no rodapé",
+    "def": "Sobre",
+    "m": false
+  },
+  {
+    "id": "f-contact",
+    "g": "Cabeçalho e rodapé",
+    "l": "Link \"Contato\" no rodapé",
+    "def": "Contato",
+    "m": false
+  },
+  {
+    "id": "f-privacy",
+    "g": "Cabeçalho e rodapé",
+    "l": "Link \"Privacidade\" no rodapé",
+    "def": "Privacidade",
+    "m": false
+  },
+  {
+    "id": "f-themes",
+    "g": "Cabeçalho e rodapé",
+    "l": "Título \"Temas\" no rodapé",
+    "def": "Temas",
+    "m": false
+  },
+  {
+    "id": "f-copy",
+    "g": "Cabeçalho e rodapé",
+    "l": "Direitos autorais",
+    "def": "© 2026 Ponto de Contato",
+    "m": false
+  },
+  {
+    "id": "f-top",
+    "g": "Cabeçalho e rodapé",
+    "l": "Botão \"Voltar ao topo\"",
+    "def": "Voltar ao topo",
+    "m": false
+  },
+  {
+    "id": "i-recent",
+    "g": "Página inicial",
+    "l": "Etiqueta do artigo em destaque",
+    "def": "Mais recente",
+    "m": false
+  },
+  {
+    "id": "i-go",
+    "g": "Página inicial",
+    "l": "Chamada do destaque",
+    "def": "Ler artigo",
+    "m": false
+  },
+  {
+    "id": "i-latest",
+    "g": "Página inicial",
+    "l": "Título da lista de últimos artigos",
+    "def": "Últimos artigos",
+    "m": false
+  },
+  {
+    "id": "i-all",
+    "g": "Página inicial",
+    "l": "Link \"Ver todos\"",
+    "def": "Ver todos",
+    "m": false
+  },
+  {
+    "id": "tog1",
+    "g": "Páginas de tema",
+    "l": "Botão da lista (fechada)",
+    "def": "Ver todos os artigos",
+    "m": false
+  },
+  {
+    "id": "tog0",
+    "g": "Páginas de tema",
+    "l": "Botão da lista (aberta)",
+    "def": "Recolher a lista",
+    "m": false
+  },
+  {
+    "id": "t-back",
+    "g": "Páginas de tema e Sobre",
+    "l": "Link \"Voltar ao início\"",
+    "def": "Voltar ao início",
+    "m": false
+  },
+  {
+    "id": "th-filosofia",
+    "g": "Descrição de cada tema",
+    "l": "Filosofia",
+    "def": "",
+    "m": true,
+    "th": "filosofia"
+  },
+  {
+    "id": "th-teologia",
+    "g": "Descrição de cada tema",
+    "l": "Teologia",
+    "def": "",
+    "m": true,
+    "th": "teologia"
+  },
+  {
+    "id": "th-musica",
+    "g": "Descrição de cada tema",
+    "l": "Música",
+    "def": "",
+    "m": true,
+    "th": "musica"
+  },
+  {
+    "id": "th-cinema",
+    "g": "Descrição de cada tema",
+    "l": "Cinema",
+    "def": "",
+    "m": true,
+    "th": "cinema"
+  },
+  {
+    "id": "th-cultura",
+    "g": "Descrição de cada tema",
+    "l": "Cultura",
+    "def": "",
+    "m": true,
+    "th": "cultura"
+  },
+  {
+    "id": "s-title",
+    "g": "Página Sobre",
+    "l": "Título da página",
+    "def": "Sobre",
+    "m": false
+  },
+  {
+    "id": "s-lede",
+    "g": "Página Sobre",
+    "l": "Chamada (opcional)",
+    "def": "",
+    "m": true
+  },
+  {
+    "id": "s-wl",
+    "g": "Página Sobre",
+    "l": "Rótulo \"Quem escreve\"",
+    "def": "Quem escreve",
+    "m": false
+  },
+  {
+    "id": "s-writers",
+    "g": "Página Sobre",
+    "l": "Texto de quem escreve",
+    "def": "O Ponto de Contato é escrito por [PREENCHER: quem escreve, em uma ou duas frases]. Cada texto é assinado, e o nome do autor, no alto do artigo, abre uma pequena apresentação com foto e biografia.",
+    "m": true
+  },
+  {
+    "id": "s-cl",
+    "g": "Página Sobre",
+    "l": "Rótulo \"Contato\"",
+    "def": "Contato",
+    "m": false
+  },
+  {
+    "id": "s-contact",
+    "g": "Página Sobre",
+    "l": "Texto de contato",
+    "def": "Sugestões, correções e propostas de texto são bem-vindas.",
+    "m": true
+  },
+  {
+    "id": "gtitle",
+    "g": "Cadastro de leitores",
+    "l": "Muro: título",
+    "def": "Continue lendo",
+    "m": false
+  },
+  {
+    "id": "gtext",
+    "g": "Cadastro de leitores",
+    "l": "Muro: texto",
+    "def": "Para continuar a leitura, deixe seu e-mail e seu WhatsApp para receber os próximos conteúdos do Ponto de Contato. Você só precisa fazer isso uma vez neste dispositivo.",
+    "m": true
+  },
+  {
+    "id": "gconsent",
+    "g": "Cadastro de leitores",
+    "l": "Frase de consentimento",
+    "def": "Aceito receber atualizações do Ponto de Contato por e-mail e WhatsApp e posso sair da lista quando quiser.",
+    "m": true
+  },
+  {
+    "id": "gbtn",
+    "g": "Cadastro de leitores",
+    "l": "Muro: botão",
+    "def": "Liberar o texto",
+    "m": false
+  },
+  {
+    "id": "gdone",
+    "g": "Cadastro de leitores",
+    "l": "Muro: aviso ao liberar",
+    "def": "Texto liberado. Boa leitura.",
+    "m": false
+  },
+  {
+    "id": "stitle",
+    "g": "Cadastro de leitores",
+    "l": "Caixa pequena: título",
+    "def": "Receba os nossos próximos conteúdos.",
+    "m": false
+  },
+  {
+    "id": "ssub",
+    "g": "Cadastro de leitores",
+    "l": "Caixa pequena: complemento",
+    "def": "Por e-mail ou WhatsApp.",
+    "m": false
+  },
+  {
+    "id": "sbtn",
+    "g": "Cadastro de leitores",
+    "l": "Caixa pequena: botão que abre o formulário",
+    "def": "Quero receber",
+    "m": false
+  },
+  {
+    "id": "sbtn2",
+    "g": "Cadastro de leitores",
+    "l": "Caixa pequena: botão de enviar",
+    "def": "Quero receber",
+    "m": false
+  },
+  {
+    "id": "sok",
+    "g": "Cadastro de leitores",
+    "l": "Confirmação do cadastro",
+    "def": "Pronto. Você vai receber os nossos próximos conteúdos.",
+    "m": false
+  },
+  {
+    "id": "sdup",
+    "g": "Cadastro de leitores",
+    "l": "Aviso de e-mail já cadastrado",
+    "def": "Você já está na lista. Obrigado.",
+    "m": false
+  },
+  {
+    "id": "femail",
+    "g": "Cadastro de leitores",
+    "l": "Rótulo do campo e-mail",
+    "def": "E-mail",
+    "m": false
+  },
+  {
+    "id": "fwa",
+    "g": "Cadastro de leitores",
+    "l": "Rótulo do campo WhatsApp",
+    "def": "WhatsApp com DDD",
+    "m": false
+  },
+  {
+    "id": "fopt",
+    "g": "Cadastro de leitores",
+    "l": "Marca de campo opcional",
+    "def": "opcional",
+    "m": false
+  },
+  {
+    "id": "ptitle",
+    "g": "Política de privacidade",
+    "l": "Título da página",
+    "def": "Política de privacidade",
+    "m": false
+  },
+  {
+    "id": "plede",
+    "g": "Política de privacidade",
+    "l": "Frase de abertura",
+    "def": "Como o Ponto de Contato trata os dados de quem se cadastra para receber os textos. Atualizada em 27 de dezembro de 2026.",
+    "m": true
+  },
+  {
+    "id": "pnote",
+    "g": "Política de privacidade",
+    "l": "Aviso de rascunho (apague para esconder)",
+    "def": "",
+    "m": true
+  },
+  {
+    "id": "p1t",
+    "g": "Política de privacidade",
+    "l": "Seção 1: título",
+    "def": "Quem é o responsável",
+    "m": false
+  },
+  {
+    "id": "p1x",
+    "g": "Política de privacidade",
+    "l": "Seção 1: texto",
+    "def": "O Ponto de Contato é uma publicação independente mantida por Baruc Silva. Para assuntos de privacidade, escreva para baruccello@gmail.com.",
+    "m": true
+  },
+  {
+    "id": "p2t",
+    "g": "Política de privacidade",
+    "l": "Seção 2: título",
+    "def": "Quais dados coletamos",
+    "m": false
+  },
+  {
+    "id": "p2x",
+    "g": "Política de privacidade",
+    "l": "Seção 2: texto",
+    "def": "Seu e-mail e, se você quiser informar, seu número de WhatsApp. Também guardamos o tema e o artigo em que você se cadastrou, a data e a hora do cadastro e o registro do seu consentimento.",
+    "m": true
+  },
+  {
+    "id": "p3t",
+    "g": "Política de privacidade",
+    "l": "Seção 3: título",
+    "def": "Para que usamos",
+    "m": false
+  },
+  {
+    "id": "p3x",
+    "g": "Política de privacidade",
+    "l": "Seção 3: texto",
+    "def": "Para enviar os próximos textos do Ponto de Contato por e-mail e, se você informou o número, por WhatsApp, e para liberar a leitura completa dos artigos longos. Não vendemos nem cedemos seus dados para anúncios.",
+    "m": true
+  },
+  {
+    "id": "p4t",
+    "g": "Política de privacidade",
+    "l": "Seção 4: título",
+    "def": "Base legal",
+    "m": false
+  },
+  {
+    "id": "p4x",
+    "g": "Política de privacidade",
+    "l": "Seção 4: texto",
+    "def": "Seu consentimento, dado ao marcar a caixa de aceite no formulário de cadastro, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).",
+    "m": true
+  },
+  {
+    "id": "p5t",
+    "g": "Política de privacidade",
+    "l": "Seção 5: título",
+    "def": "Com quem compartilhamos",
+    "m": false
+  },
+  {
+    "id": "p5x",
+    "g": "Política de privacidade",
+    "l": "Seção 5: texto",
+    "def": "Apenas com os serviços necessários para o site funcionar e as mensagens chegarem: hospedagem (Vercel), banco de dados (Neon), armazenamento de imagens (Vercel Blob) e envio de e-mails (Resend). Esses serviços tratam os dados somente para essas finalidades.",
+    "m": true
+  },
+  {
+    "id": "p6t",
+    "g": "Política de privacidade",
+    "l": "Seção 6: título",
+    "def": "Por quanto tempo guardamos",
+    "m": false
+  },
+  {
+    "id": "p6x",
+    "g": "Política de privacidade",
+    "l": "Seção 6: texto",
+    "def": "Até você pedir para sair da lista ou retirar o consentimento. Depois disso, seus dados são excluídos, salvo o registro mínimo do consentimento e da saída, guardado para comprovação.",
+    "m": true
+  },
+  {
+    "id": "p7t",
+    "g": "Política de privacidade",
+    "l": "Seção 7: título",
+    "def": "Seus direitos",
+    "m": false
+  },
+  {
+    "id": "p7x",
+    "g": "Política de privacidade",
+    "l": "Seção 7: texto",
+    "def": "Você pode pedir acesso, correção ou exclusão dos seus dados e sair da lista quando quiser, escrevendo para baruccello@gmail.com. Todo envio terá um meio simples de cancelamento.",
+    "m": true
+  },
+  {
+    "id": "p8t",
+    "g": "Política de privacidade",
+    "l": "Seção 8: título",
+    "def": "Neste aparelho",
+    "m": false
+  },
+  {
+    "id": "p8x",
+    "g": "Política de privacidade",
+    "l": "Seção 8: texto",
+    "def": "Depois do cadastro, guardamos no seu navegador uma marca para não pedir seus dados de novo a cada artigo. Ela não identifica você nem acompanha sua navegação em outros sites.",
+    "m": true
+  },
+  {
+    "id": "back",
+    "g": "Leitura do artigo",
+    "l": "Botão de voltar (barra do alto)",
+    "def": "Voltar",
+    "m": false
+  },
+  {
+    "id": "crumb",
+    "g": "Leitura do artigo",
+    "l": "Caminho: início",
+    "def": "Início",
+    "m": false
+  },
+  {
+    "id": "by",
+    "g": "Leitura do artigo",
+    "l": "Autoria: \"Por:\"",
+    "def": "Por:",
+    "m": false
+  },
+  {
+    "id": "trans",
+    "g": "Leitura do artigo",
+    "l": "Autoria: \"traduzido por\"",
+    "def": "traduzido por",
+    "m": false
+  },
+  {
+    "id": "noauthor",
+    "g": "Leitura do artigo",
+    "l": "Autoria pendente",
+    "def": "autor a definir",
+    "m": false
+  },
+  {
+    "id": "nodate",
+    "g": "Leitura do artigo",
+    "l": "Data pendente",
+    "def": "Data a definir",
+    "m": false
+  },
+  {
+    "id": "min",
+    "g": "Leitura do artigo",
+    "l": "Tempo nos cards e listas (depois do número)",
+    "def": "min",
+    "m": false
+  },
+  {
+    "id": "minread",
+    "g": "Leitura do artigo",
+    "l": "Tempo no artigo (depois do número)",
+    "def": "min de leitura",
+    "m": false
+  },
+  {
+    "id": "draftimg",
+    "g": "Leitura do artigo",
+    "l": "Aviso de ilustração provisória",
+    "def": "Ilustração provisória",
+    "m": false
+  },
+  {
+    "id": "fnback",
+    "g": "Leitura do artigo",
+    "l": "Link de cada nota",
+    "def": "Voltar ao texto",
+    "m": false
+  },
+  {
+    "id": "next",
+    "g": "Leitura do artigo",
+    "l": "Título do próximo artigo",
+    "def": "Continue lendo",
+    "m": false
+  },
+  {
+    "id": "backto",
+    "g": "Leitura do artigo",
+    "l": "Voltar ao tema (antes do nome do tema)",
+    "def": "Voltar a",
+    "m": false
+  },
+  {
+    "id": "backhome",
+    "g": "Leitura do artigo",
+    "l": "Voltar ao início (final do artigo)",
+    "def": "Voltar ao início",
+    "m": false
+  },
+  {
+    "id": "notes",
+    "g": "Leitura do artigo",
+    "l": "Título das notas",
+    "def": "Notas de rodapé",
+    "m": false
+  },
+  {
+    "id": "refs",
+    "g": "Leitura do artigo",
+    "l": "Título das leituras sugeridas",
+    "def": "Leituras sugeridas",
+    "m": false
+  }
 ]
