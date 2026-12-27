@@ -688,7 +688,7 @@ export function mountAdmin(env0) {
     const t = ev.target;
     const fb = t.closest('[data-fb]'); if (fb) { figAction(fb.dataset.fb); return; }
     const ea = t.closest('[data-ea]'); if (ea) { toolbarAction(ea.dataset.ea); return; }
-    const b = t.closest('[data-e]');
+    const b = t.closest('[data-e], [data-theme]');
     if (!b) {
       const f = t.closest('#e-body .fig, #e-body .fig-row'); const top = f && (f.closest('.fig-row') || f);
       if (top) { selFig = top; figBar(); } else if (selFig) { selFig = null; figBar(); }
