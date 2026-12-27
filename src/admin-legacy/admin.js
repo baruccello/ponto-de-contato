@@ -358,12 +358,12 @@ export function mountAdmin(env0) {
 
   const cleanClone = o => JSON.parse(JSON.stringify(o));
   function newDraft() {
-    return { id: null, isNew: true, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', focus: [50, 45], color: '', palette: [],
+    return { id: null, isNew: true, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', bg: '', focus: [50, 45], color: '', palette: [],
       authors: [{ name: A.user.name, role: 'autor', bio: A.bio || '', photo: A.photo || '', credit: A.photoCredit || '', member: A.user.id }], date: '', access: 'publico', gate: 'auto', html: '', notes: {}, refs: [], versions: [], saved: '', status: 'rascunho' };
   }
   async function loadArticle(id) {
     const { article: a } = await aapi('articles/' + id);
-    return { id: a.id, isNew: false, title: a.title, synopsis: a.synopsis, slug: a.theme, type: a.type, cover: a.cover || '', focus: a.focus || [50, 45], color: a.color || TCOL[a.theme] || '', colorTouched: !!a.color, palette: a.palette || [],
+    return { id: a.id, isNew: false, title: a.title, synopsis: a.synopsis, slug: a.theme, type: a.type, cover: a.cover || '', bg: a.bg || '', focus: a.focus || [50, 45], color: a.color || TCOL[a.theme] || '', colorTouched: !!a.color, palette: a.palette || [],
       authors: cleanClone(a.authors || []), date: a.date || '', access: a.access || 'publico', gate: a.gate || 'auto', html: a.html || '', notes: a.notes || {}, refs: (a.refs || []).slice(), versions: a.versions || [], saved: '', status: a.status };
   }
   const normalizeBody = el => {
@@ -412,6 +412,7 @@ export function mountAdmin(env0) {
       <div class="a-field"><label for="e-tipo">Tipo</label><select id="e-tipo" data-ef="type">${TYPES.map(t => `<option${E.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     </details>
     <details><summary>Capa</summary><div id="s-cover"></div></details>
+    <details><summary>Fundo da leitura <span class="e-help" title="Ajuda">?</span></summary><div id="s-bg"></div></details>
     <details><summary>Cor do artigo</summary><div id="s-color"></div></details>
     <details><summary>Autoria</summary><div id="s-authors"></div></details>
     <details><summary>Notas e leituras</summary><div id="s-notes"></div></details>
@@ -428,6 +429,13 @@ export function mountAdmin(env0) {
       ${E.cover ? `<p class="a-hint">Clique na imagem para escolher o ponto de foco. É o que fica visível quando a capa é cortada.</p>
       <div class="e-cover" id="e-cover" role="button" tabindex="0" aria-label="Escolher o ponto de foco da capa" style="background-image:url(${E.cover})"><i style="left:${x}%;top:${y}%"></i></div>
       <div class="e-crops"><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:3/2"></div><figcaption>Card</figcaption></figure><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:16/9"></div><figcaption>Página inicial</figcaption></figure></div>` : '<p class="a-hint">Clique no botão verde para enviar a imagem de capa. Uma imagem grande e nítida, de preferência na horizontal.</p>'}`;
+  };
+  const paintBg = () => {
+    $('#s-bg').innerHTML = `<p class="a-hint">Opcional. Imagem-moldura que aparece dos dois lados da folha de leitura. Sem ela, fica a capa atrás do texto.</p>
+      <img src="/brand/guia-fundo-leitura.png" alt="Guia: imagem 1920 por 1080, arte nas laterais de 530px e faixa central livre de 860px" style="width:100%;border:1px solid var(--gray);border-radius:6px;margin:8px 0">
+      <p class="a-hint"><strong>1920 × 1080px (16:9).</strong> Arte só nas laterais (530px de cada lado) e faixa central de 860px livre, onde fica a folha de leitura. Em telas menores as laterais encolhem; no celular a moldura quase some.</p>
+      <label class="a-file e-up"><input type="file" accept="image/*" data-e-file="bg">${E.bg ? 'Trocar fundo' : 'Enviar fundo da leitura'}</label>
+      ${E.bg ? `<div class="e-cover" style="background-image:url(${E.bg});margin-top:10px"></div><button type="button" class="p-act danger" data-e="rmbg">Remover fundo</button>` : ''}`;
   };
   const paintColor = () => {
     const ok = hexOk(E.color), rgb = ok ? hexToRgb(E.color) : [111, 117, 90], rw = ratio(rgb, [255, 255, 255]), rb = ratio(rgb, [17, 17, 17]), best = Math.max(rw, rb), ink = inkFor(rgb);
@@ -467,7 +475,7 @@ export function mountAdmin(env0) {
       <aside class="e-side" id="e-side" aria-label="Campos do artigo">${sideHtml()}</aside></div>
       <div id="e-host"></div></div>`;
     normalizeBody(bodyEl());
-    paintCover(); paintColor(); paintAuthors(); paintMin(); syncNotes.sig = null; syncNotes(); paintNotes(); paintVersions();
+    paintCover(); paintBg(); paintColor(); paintAuthors(); paintMin(); syncNotes.sig = null; syncNotes(); paintNotes(); paintVersions();
     const t = $('#e-title'); const fit = el => () => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }; fit(t)(); t.addEventListener('input', fit(t)); const sub = $('#e-sub'); fit(sub)(); sub.addEventListener('input', fit(sub));
     (E.title ? bodyEl() : t).focus({ preventScroll: true });
     adminEl.scrollTop = 0;
@@ -666,7 +674,7 @@ export function mountAdmin(env0) {
   function editorPayload(status) {
     const html = cleanHtml(), nids = [...bodyEl().querySelectorAll('.fn')].map(b => b.dataset.nid), notes = {};
     nids.forEach(n => { notes[n] = E.notes[n] || ''; });
-    return { status, title: E.title, synopsis: E.synopsis, theme: E.slug, type: E.type, cover: E.cover, focus: E.focus, color: E.color, palette: E.palette, authors: E.authors, date: E.date, gate: E.gate, access: E.access,
+    return { status, title: E.title, synopsis: E.synopsis, theme: E.slug, type: E.type, cover: E.cover, bg: E.bg, focus: E.focus, color: E.color, palette: E.palette, authors: E.authors, date: E.date, gate: E.gate, access: E.access,
       html, notes, refs: E.refs.filter(r => String(r).replace(/<[^>]+>/g, '').trim()), versions: E.versions };
   }
   const popError = msg => { const old = $('#e-pop'); if (old) old.remove(); $('#e-host').insertAdjacentHTML('beforeend', `<div class="e-pop" id="e-pop" role="alert"><strong>Não foi possível salvar</strong><p>${esc(msg)}</p><button type="button" class="p-act" data-e="closepop">Entendi</button></div>`); };
@@ -700,6 +708,7 @@ export function mountAdmin(env0) {
     if (k === 'back') { leaveEditor(''); }
     else if (k === 'mcancel') b.closest('.e-modal').remove();
     else if (k === 'fields') $('#e-app').classList.toggle('fields');
+    else if (k === 'rmbg') { E.bg = ''; paintBg(); touch(); }
     else if (k === 'addtheme') { const inp = $('#e-newtheme'); const n = (inp.value || '').trim(); if (!n) { inp.focus(); return; } aapi('themes', { method: 'POST', json: { name: n, color: $('#e-newtheme-color').value } }).then(r => { THEMES[r.theme.slug] = { name: r.theme.name }; TCOL[r.theme.slug] = r.theme.color; E.slug = r.theme.slug; if (!E.colorTouched) E.color = r.theme.color; paintEditor(); $('#e-app').classList.add('fields'); }).catch(() => inp.focus()); }
     else if (k === 'img') { keepRange(); imageModal(null); }
     else if (k === 'quoteblock') quoteModal(false);
@@ -747,11 +756,15 @@ export function mountAdmin(env0) {
     if (A.step !== 'painel' || P.page !== 'editor') return;
     const t = ev.target;
     if (t.dataset && t.dataset.ef && t.tagName === 'SELECT') { E[t.dataset.ef] = t.value; touch(); }
+    if (t.dataset && t.dataset.eFile === 'bg' && t.files[0]) {
+      const st = $('#e-status'); if (st) st.textContent = 'Enviando o fundo…';
+      uploadFile(t.files[0]).then(url => { E.bg = url; paintBg(); touch(); }).catch(er => { if (st) st.textContent = er.message; });
+    }
     if (t.dataset && t.dataset.eFile === 'cover' && t.files[0]) {
       const file = t.files[0], local = URL.createObjectURL(file); const st = $('#e-status'); if (st) st.textContent = 'Enviando a capa…';
       uploadFile(file).then(url => {
         E.cover = url; E.focus = [50, 45];
-        extractPalette(local, p => { E.palette = p; if (!hexOk(E.color) || !E.palette.includes(E.color)) { const good = p.find(c => ratio(hexToRgb(c), [255, 255, 255]) >= 4.5) || p[0]; if (good && (!E.colorTouched)) E.color = good; } paintCover(); paintColor(); touch(); });
+        extractPalette(local, p => { E.palette = p; if (!hexOk(E.color) || !E.palette.includes(E.color)) { const good = p.find(c => ratio(hexToRgb(c), [255, 255, 255]) >= 4.5) || p[0]; if (good && (!E.colorTouched)) E.color = good; } paintCover(); paintBg(); paintColor(); touch(); });
       }).catch(er => { if (st) st.textContent = er.message; });
     }
   });

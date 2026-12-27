@@ -33,7 +33,7 @@ export async function getFull(id: string) {
   return {
     id: r.id, title: r.title, synopsis: r.synopsis, theme: r.theme, type: r.type, cover: r.cover_url, focus: [x, y], color: r.color, palette: r.palette || [],
     authors: r.authors || [], date: r.published_at ? isoDate(r.published_at) : '', access: r.access, gate: r.gate, html: r.body_html, notes: r.notes || {}, refs: r.refs || [],
-    status: r.status, versions: vs.map(v => v.snapshot)
+    status: r.status, bg: (await one<{ value: any }>('select value from app_setting where key=$1', ['bg:' + id]))?.value?.url || '', versions: vs.map(v => v.snapshot)
   };
 }
 
@@ -102,6 +102,7 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
     const head = { t: now, reason: finalStatus === 'publicado' && status === 'publicado' ? 'Publicado' : 'Salvo', title, synopsis, html, color, notes, refs };
     await c.query('delete from app_article_version where article_id=$1', [rid]);
     for (const v of [head, ...vs].reverse()) await c.query('insert into app_article_version (article_id, snapshot, reason) values ($1,$2::jsonb,$3)', [rid, JSON.stringify(v), v.reason]);
+    await c.query(`insert into app_setting (key,value) values ($1,$2::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now()`, ['bg:' + rid, JSON.stringify({ url: safeUrl(b.bg) })]);
     await c.query('commit');
     return { id: rid!, slug, status: finalStatus };
   } catch (e) { await c.query('rollback'); throw e; } finally { c.release(); }

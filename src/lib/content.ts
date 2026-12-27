@@ -7,7 +7,7 @@ export type Theme = { slug: string; name: string; color: string; position: numbe
 export type Article = {
   id: string; slug: string; theme: string; type: string; title: string; synopsis: string; bodyHtml: string;
   notes: Record<string, string>; refs: string[]; coverUrl: string; coverFocus: string; color: string; palette: string[];
-  authors: Author[]; access: string; gate: 'auto' | 'sempre' | 'nunca'; status: string; publishedAt: Date | null; updatedAt: Date; min: number;
+  authors: Author[]; bgUrl?: string; access: string; gate: 'auto' | 'sempre' | 'nunca'; status: string; publishedAt: Date | null; updatedAt: Date; min: number;
 };
 
 const map = (r: any): Article => ({
@@ -31,7 +31,10 @@ export const listPublished = cache(async (theme?: string): Promise<Article[]> =>
 
 export const getPublishedBySlug = cache(async (slug: string): Promise<Article | null> => {
   const r = await one(`select * from app_article where slug=$1 and status='publicado' and (published_at is null or published_at <= now())`, [slug]);
-  return r ? map(r) : null;
+  if (!r) return null;
+  const a = map(r);
+  a.bgUrl = (await getSetting<{ url: string }>('bg:' + r.id, { url: '' })).url || '';
+  return a;
 });
 
 export const getArticleAny = async (id: string): Promise<Article | null> => {
