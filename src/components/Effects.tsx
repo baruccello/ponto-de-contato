@@ -53,7 +53,7 @@ export function SiteEffects({ themes, latest, labels }: Props) {
   useEffect(() => {
     const d = $<HTMLDialogElement>('#dialog');
     if (d?.open) d.close();
-    document.body.classList.remove('page-leaving'); if (!location.hash) scrollTop();
+    if (!location.hash) scrollTop();
     else setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) { if (lenis) lenis.scrollTo(el, { offset: -innerHeight * 0.3, immediate: true, force: true }); else el.scrollIntoView({ block: 'center' }); } }, 60);
     const meter = $('#progress'); if (meter) meter.style.transform = `scaleX(${progressValue()})`;
   }, [path]);
@@ -136,7 +136,6 @@ export function SiteEffects({ themes, latest, labels }: Props) {
         event.preventDefault();
         const card = t.closest('.card, .hero') as HTMLElement | null;
         card?.classList.add('opening');
-        document.body.classList.add('page-leaving');
         router.push(dest);
         return;
       }
