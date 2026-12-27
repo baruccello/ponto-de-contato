@@ -344,3 +344,7 @@
 .e-app.fields .e-fields-btn{background:#285d5c;border-color:#285d5c;color:#fff}
 .e-app.fields .e-fields-btn svg{transform:rotate(180deg)}
 .e-side{transition:transform .3s var(--ease),opacity .3s var(--ease)}
+
+.e-newtheme{margin-top:8px;display:flex}
+.e-newtheme input[type=text]{flex:1;width:auto}
+.e-newtheme input[type=color]{width:42px;height:38px;border:1px solid var(--gray);border-radius:99px;padding:3px;background:#fff;cursor:pointer}

@@ -149,6 +149,19 @@ async function handle(req: Request, seg: string[]) {
   }
 
   /* tipos de artigo */
+  if (route === 'themes' && method === 'POST') {
+    await requireUser(CONFIG);
+    const b = await body();
+    const name = String(b.name || '').trim().slice(0, 40);
+    if (!name) throw new HttpError(400, 'Escreva o nome do novo tema.');
+    const slug = name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!slug) throw new HttpError(400, 'Nome de tema inválido.');
+    if (await one('select 1 from app_theme where slug=$1', [slug])) throw new HttpError(400, 'Já existe um tema com esse nome.');
+    const color = /^#[0-9a-f]{6}$/i.test(String(b.color || '')) ? String(b.color) : '#285d5c';
+    const pos = (await one<{ m: number }>('select coalesce(max(position),0)+1 as m from app_theme'))?.m || 99;
+    await q('insert into app_theme (slug,name,color,position) values ($1,$2,$3,$4)', [slug, name, color, pos]);
+    return ok({ theme: { slug, name, color, position: pos } });
+  }
   if (seg[0] === 'types') {
     await requireUser(CONFIG);
     const name = (n: any) => String(n || '').trim().slice(0, 24);

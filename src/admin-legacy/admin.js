@@ -408,7 +408,7 @@ export function mountAdmin(env0) {
   const sideHtml = () => `
     <details open><summary>Básico</summary>
       <div class="a-field"><label for="e-syn">Subtítulo (sinopse) — opcional</label><textarea id="e-syn" data-ef="synopsis" rows="3" maxlength="180">${esc(E.synopsis)}</textarea><p class="a-hint"><span id="e-syn-c">${E.synopsis.length}</span>/180 caracteres. Opcional. Se escrever, aparece nos cards e na abertura do artigo.</p></div>
-      <div class="a-field"><span class="a-lab">Tema</span><div class="e-themes">${Object.entries(THEMES).map(([s, t]) => `<button type="button" class="e-theme${E.slug === s ? ' on' : ''}" data-theme="${s}"><i style="background:${TCOL[s]}"></i>${t.name}</button>`).join('')}</div></div>
+      <div class="a-field"><span class="a-lab">Tema</span><div class="e-themes">${Object.entries(THEMES).map(([s, t]) => `<button type="button" class="e-theme${E.slug === s ? ' on' : ''}" data-theme="${s}"><i style="background:${TCOL[s]}"></i>${t.name}</button>`).join('')}</div><span class="f-newtype e-newtheme"><input id="e-newtheme" type="text" placeholder="+ Adicionar novo" maxlength="40" aria-label="Nome do novo tema"><input id="e-newtheme-color" type="color" value="#285d5c" aria-label="Cor do novo tema"><button type="button" data-e="addtheme">Adicionar</button></span></div>
       <div class="a-field"><label for="e-tipo">Tipo</label><select id="e-tipo" data-ef="type">${TYPES.map(t => `<option${E.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     </details>
     <details><summary>Capa</summary><div id="s-cover"></div></details>
@@ -700,6 +700,7 @@ export function mountAdmin(env0) {
     if (k === 'back') { leaveEditor(''); }
     else if (k === 'mcancel') b.closest('.e-modal').remove();
     else if (k === 'fields') $('#e-app').classList.toggle('fields');
+    else if (k === 'addtheme') { const inp = $('#e-newtheme'); const n = (inp.value || '').trim(); if (!n) { inp.focus(); return; } aapi('themes', { method: 'POST', json: { name: n, color: $('#e-newtheme-color').value } }).then(r => { THEMES[r.theme.slug] = { name: r.theme.name }; TCOL[r.theme.slug] = r.theme.color; E.slug = r.theme.slug; if (!E.colorTouched) E.color = r.theme.color; paintEditor(); $('#e-app').classList.add('fields'); }).catch(() => inp.focus()); }
     else if (k === 'img') { keepRange(); imageModal(null); }
     else if (k === 'quoteblock') quoteModal(false);
     else if (k === 'footnote') { keepRange(); noteModal(); }
