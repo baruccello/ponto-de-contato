@@ -412,7 +412,7 @@ export function mountAdmin(env0) {
       <div class="a-field"><label for="e-tipo">Tipo</label><select id="e-tipo" data-ef="type">${TYPES.map(t => `<option${E.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     </details>
     <details><summary>Capa</summary><div id="s-cover"></div></details>
-    <details><summary>Fundo da leitura <span class="e-help" title="Ajuda">?</span></summary><div id="s-bg"></div></details>
+    <details><summary><span>Fundo da leitura<span class="e-help" title="Ajuda">?</span></span></summary><div id="s-bg"></div></details>
     <details><summary>Cor do artigo</summary><div id="s-color"></div></details>
     <details><summary>Autoria</summary><div id="s-authors"></div></details>
     <details><summary>Notas e leituras</summary><div id="s-notes"></div></details>
