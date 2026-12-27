@@ -1,6 +1,6 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-@theme{--color-ink:#111111;--color-paper:#ffffff;--color-filosofia:#777d61;--color-teologia:#285d5c;--color-musica:#111111;--color-cinema:#a33332;--color-cultura:#d5ad3b;--font-sans:"Metropolis",system-ui,Arial,sans-serif;--font-serif:"Newsreader",Georgia,serif}
+@theme{--color-ink:#111111;--color-paper:#ffffff;--color-filosofia:#777d61;--color-teologia:#285d5c;--color-brand:#285d5c;--color-musica:#111111;--color-cinema:#a33332;--color-cultura:#d5ad3b;--font-sans:"Metropolis",system-ui,Arial,sans-serif;--font-serif:"Newsreader",Georgia,serif}
 
 @font-face{font-family:"Metropolis";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/metropolis-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Metropolis";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/metropolis-latin-500-normal.woff2) format("woff2")}
@@ -11,7 +11,7 @@
 /* ---------- Tokens ---------- */
 :root{
   --black:#111111; --white:#ffffff; --header-rgb:255 255 255; --off-white:#f5f3ef; --gray:#d9d9d9;
-  --filosofia:#777d61; --teologia:#285d5c; --musica:#111111; --cinema:#a33332; --cultura:#d5ad3b;
+  --brand:#285d5c; --filosofia:#777d61; --teologia:#285d5c; --musica:#111111; --cinema:#a33332; --cultura:#d5ad3b;
   --sans:"Metropolis",system-ui,Arial,sans-serif;
   --serif:"Newsreader",Georgia,serif;
   --max:1520px;
@@ -35,7 +35,7 @@ h1,h2,h3,p{margin:0}
 button,a,input{font:inherit;color:inherit}
 button{cursor:pointer}
 a{text-decoration:none}
-:focus-visible{outline:2px solid var(--black);outline-offset:4px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .shell{width:100%;padding-inline:var(--gutter)}
 .sheet{position:relative;z-index:1;max-width:var(--max);margin-inline:auto;min-height:100svh;background:var(--white)}
 header{position:sticky;top:0;z-index:5;background:rgb(255 255 255/.94);backdrop-filter:blur(10px)}
@@ -145,7 +145,7 @@ h1{font-family:var(--serif);font-weight:300;font-size:clamp(42px,min(3.9vw,7.2sv
 .rail.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .rail>.card{flex:0 0 clamp(270px,29.5%,430px);scroll-snap-align:start}
 .theme-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-top:28px}
-.solid{display:inline-flex;align-items:center;gap:14px;border:1px solid var(--black);background:rgb(17 17 17/.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16),inset 0 1px 0 rgb(255 255 255/.14);color:var(--white);padding:15px 24px;font-size:12px;font-weight:500;transition:background-color .25s,color .25s,box-shadow .25s}
+.solid{display:inline-flex;align-items:center;gap:14px;border:1px solid var(--brand);background:rgb(40 93 92/.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16),inset 0 1px 0 rgb(255 255 255/.14);color:var(--white);padding:15px 24px;font-size:12px;font-weight:500;transition:background-color .25s,color .25s,box-shadow .25s}
 .solid:hover{background:rgb(255 255 255/.86);color:var(--black);box-shadow:inset 0 0 0 1px rgb(17 17 17/.22),inset 0 1px 0 #fff}
 .solid .icon{width:15px;height:15px;transition:transform .35s var(--ease)}
 .solid[aria-expanded="true"] .icon{transform:rotate(180deg)}
@@ -295,7 +295,7 @@ body.reading{padding:var(--sheet-m)}
 .r-end{margin-top:44px}
 #site-footer{padding-top:64px;padding-bottom:22px;background:#fff;color:#111;border-radius:var(--sheet-r);font-size:12.5px}
 .reader>#site-footer{position:relative;z-index:2}
-.foot-main{display:flex;justify-content:space-between;align-items:flex-start;gap:48px;border-top:1px solid #111;padding-block:44px 48px}
+.foot-main{display:flex;justify-content:space-between;align-items:flex-start;gap:48px;border-top:3px solid var(--brand);padding-block:44px 48px}
 .foot-logo{display:block;width:150px;margin-left:-6px}
 .foot-logo img{display:block;width:100%;height:auto}
 .foot-brand p{max-width:34ch;margin:18px 0 24px;color:#555;line-height:1.65;font-weight:400}
@@ -374,7 +374,7 @@ body.reading{padding:var(--sheet-m)}
 /* tipo do conteúdo na lista de artigos */
 .index .pill{border:1px solid var(--black);font-size:11px;white-space:nowrap}
 /* barra de progresso */
-.progress{position:fixed;z-index:20;left:0;right:0;top:0;height:3px;background:var(--black);box-shadow:0 0 0 1px #fff;transform:scaleX(0);transform-origin:left;pointer-events:none}
+.progress{position:fixed;z-index:20;left:0;right:0;top:0;height:3px;background:var(--brand);box-shadow:0 0 0 1px #fff;transform:scaleX(0);transform-origin:left;pointer-events:none}
 /* ---------- Sobre ---------- */
 .about-page{padding-top:28px;padding-bottom:72px;min-height:60svh}
 .about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,96px);align-items:stretch}
@@ -403,7 +403,7 @@ body.reading{padding:var(--sheet-m)}
 .fig{margin:2.1em 0;font-family:var(--sans)}
 .fig-card{background:#fff;border:1px solid rgba(17,17,17,.14);padding:clamp(14px,2.2vw,26px)}
 .fig-card img{display:block;width:100%;height:auto}
-.fig-card:focus-visible{outline:2px solid var(--black);outline-offset:3px}
+.fig-card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .fig figcaption{margin-top:10px;font:400 12px/1.5 var(--sans);color:#35332f}
 .fig figcaption .cap{display:inline}
 .fig figcaption .credit{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#4a4742;margin-top:2px}
@@ -474,7 +474,7 @@ body.reading{padding:var(--sheet-m)}
 .sub-box .sub-form:not(.is-open) .sub-more{display:none}
 .sub-box .sub-err{min-height:0}.sub-box .sub-err:empty{display:none}
 .sub-box .sub-ok{grid-column:2;align-self:center}
-.sub-form input:focus-visible{outline:2px solid var(--black);outline-offset:2px}
+.sub-form input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.sub-box:hover,.sub-box:focus-within{transform:translateY(-3px);border-color:#8c8a84;box-shadow:0 12px 26px -14px rgb(0 0 0/.3)}}
 @media (hover:hover) and (prefers-reduced-motion:reduce){.sub-box:hover,.sub-box:focus-within{border-color:#8c8a84}}
 @media (max-width:480px){.sub-box{grid-template-columns:34px minmax(0,1fr);padding:16px}.sub-ic{width:34px;height:34px}.sub-box .sub-form{grid-column:1/-1;grid-row:3;grid-template-columns:1fr}.sub-box .sub-form .sub-btn{grid-row:auto;grid-column:1;justify-self:stretch}.sub-box .sub-form .sub-f:first-child{grid-row:auto}}
