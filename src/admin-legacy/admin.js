@@ -271,7 +271,7 @@ export function mountAdmin(env0) {
   function paintPanel() {
     if (P.page === 'editor' && E) { paintEditor(); return; }
     const counts = { todos: PA.filter(a => a.status !== 'removido').length, rascunho: PA.filter(a => a.status === 'rascunho').length, publicado: PA.filter(a => a.status === 'publicado').length, removido: PA.filter(a => a.status === 'removido').length };
-    const authors = [...new Set(PA.flatMap(authorNames))];
+    const authorMap = {}; PA.forEach(a => (a.authors || []).forEach(p => { if (!authorMap[p.name] || p.photo) authorMap[p.name] = p; })); MEMBERS.forEach(m => { if (!authorMap[m.name]) authorMap[m.name] = m; }); const authors = Object.values(authorMap);
     const list = filtered();
     let main;
     if (P.page === 'novo') main = placeholder('Novo artigo', 'O editor de artigos é a próxima etapa do admin.');
@@ -280,8 +280,11 @@ export function mountAdmin(env0) {
     else if (P.page === 'perfil') main = perfilHtml();
     else main = `<div class="p-head"><h2>${viewTitle()}</h2><span class="p-count">${list.length} ${list.length === 1 ? 'artigo' : 'artigos'}</span></div>
       <div class="p-filters">
-        <label class="sr" for="f-tipo">Tipo</label><select id="f-tipo"><option value="">Todos os tipos</option>${TYPES.map(t => `<option${P.tipo === t ? ' selected' : ''}>${t}</option>`).join('')}</select>
-        <label class="sr" for="f-autor">Autoria</label><select id="f-autor"><option value="">Toda autoria</option><option value="__none"${P.autor === '__none' ? ' selected' : ''}>Sem autoria definida</option>${authors.map(n => `<option${P.autor === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+        <label class="sr" for="f-tipo">Tipo</label><select id="f-tipo"><option value="">Todos os tipos</option>${TYPES.map(t => `<option${P.tipo === t ? ' selected' : ''}>${t}</option>`).join('')}<option value="__add">+ Adicionar novo tipo</option></select>
+        <details class="f-authors"><summary>${P.autor && P.autor !== '__none' ? esc(P.autor) : 'Todos os autores'}</summary><div class="f-menu">
+          <button type="button" data-author="">Todos os autores</button>
+          ${authors.map(p => `<button type="button" data-author="${esc(p.name)}"><span class="ava sm"${p.photo ? ` style="background-image:url(${p.photo})"` : ''}>${p.photo ? '' : initial(p.name)}</span>${esc(p.name)}</button>`).join('')}
+          <button type="button" data-author="__none">Sem autoria definida</button></div></details>
         <label class="sr" for="f-ord">Ordem</label><select id="f-ord"><option value="recentes"${P.sort === 'recentes' ? ' selected' : ''}>Mais recentes</option><option value="antigos"${P.sort === 'antigos' ? ' selected' : ''}>Mais antigos</option><option value="titulo"${P.sort === 'titulo' ? ' selected' : ''}>Título, de A a Z</option></select>
       </div>
       ${list.length ? `<ul class="p-list">${list.map(rowHtml).join('')}</ul>` : `<div class="p-empty"><h2>Nenhum artigo por aqui</h2><p>${P.q || P.tipo || P.autor ? 'Nenhum artigo combina com a busca e os filtros.' : 'Quando houver artigos nesta seção, eles aparecem aqui.'}</p>${P.q || P.tipo || P.autor ? '<button type="button" class="p-act" data-clear>Limpar busca e filtros</button>' : ''}</div>`}`;
@@ -337,7 +340,9 @@ export function mountAdmin(env0) {
     if (P.confirm) adminEl.querySelector('[data-cancel]').focus();
   });
   adminEl.addEventListener('input', e => { if (A.step === 'painel' && e.target.id === 'p-q') { P.q = e.target.value; paintPanel(); keepFocus('#p-q'); } });
-  adminEl.addEventListener('change', e => {
+  adminEl.addEventListener('click', e => { const b = e.target.closest('[data-author]'); if (b && A.step === 'painel') { P.autor = b.dataset.author; paintPanel(); } });
+  adminEl.addEventListener('change', async e => {
+    if (e.target.id === 'f-tipo' && e.target.value === '__add') { const n = (prompt('Nome do novo tipo:') || '').trim(); if (n) { try { await aapi('types', { method: 'POST', json: { name: n } }); TYPES.push(n); P.tipo = n; } catch (err) { alert('Não foi possível adicionar o tipo.'); } } paintPanel(); return; }
     if (A.step !== 'painel') return;
     const m = { 'f-tipo': 'tipo', 'f-autor': 'autor', 'f-ord': 'sort' }[e.target.id]; if (!m) return;
     P[m] = e.target.value; paintPanel(); keepFocus('#' + e.target.id);
