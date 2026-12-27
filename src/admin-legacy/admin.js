@@ -457,7 +457,7 @@ export function mountAdmin(env0) {
         <div class="e-field"><span class="e-tag">Título</span><label class="sr" for="e-title">Título</label><textarea id="e-title" rows="1" placeholder="Título do artigo" data-ef="title">${esc(E.title)}</textarea>
         </div><div class="e-field"><span class="e-tag">Subtítulo</span><label class="sr" for="e-sub">Subtítulo</label><textarea id="e-sub" rows="1" placeholder="Subtítulo (opcional)" maxlength="180" data-ef="synopsis">${esc(E.synopsis)}</textarea>
         </div><div class="e-field"><span class="e-tag">Corpo</span><div class="prose empty" id="e-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo" spellcheck="true">${E.html || '<p><br></p>'}</div>
-        </div><p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button></p>
+        </div><p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button><button type="button" class="p-act" data-e="footnote">+ Nota de rodapé</button></p>
       </div></main>
       <aside class="e-side" id="e-side" aria-label="Campos do artigo">${sideHtml()}</aside></div>
       <div id="e-host"></div></div>`;
@@ -696,6 +696,7 @@ export function mountAdmin(env0) {
     else if (k === 'fields') $('#e-app').classList.toggle('fields');
     else if (k === 'img') { keepRange(); imageModal(null); }
     else if (k === 'quoteblock') quoteModal(false);
+    else if (k === 'footnote') { keepRange(); noteModal(); }
     else if (k === 'preview') openPreview();
     else if (k === 'closeprev') { b.closest('.e-prev').remove(); }
     else if (k === 'dev') { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('#e-frame').style.width = b.dataset.w; $('#e-frame').classList.toggle('phone', b.dataset.w !== '100%'); }
