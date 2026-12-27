@@ -11,10 +11,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!a) return {};
   const authors = (a.authors || []).filter(p => p.role !== 'tradutor').map(p => p.name);
   return {
-    title: a.title, description: a.synopsis, alternates: { canonical: articleHref(a) },
+    title: { absolute: a.title }, description: a.synopsis, alternates: { canonical: articleHref(a) },
     authors: authors.map(name => ({ name })),
-    openGraph: { type: 'article', title: a.title, description: a.synopsis, images: a.coverUrl ? [a.coverUrl] : [], publishedTime: a.publishedAt?.toISOString(), locale: 'pt_BR' },
-    twitter: { card: 'summary_large_image', title: a.title, description: a.synopsis, images: a.coverUrl ? [a.coverUrl] : [] }
+    openGraph: { type: 'article', title: { absolute: a.title }, description: a.synopsis, images: a.coverUrl ? [a.coverUrl] : [], publishedTime: a.publishedAt?.toISOString(), locale: 'pt_BR' },
+    twitter: { card: 'summary_large_image', title: { absolute: a.title }, description: a.synopsis, images: a.coverUrl ? [a.coverUrl] : [] }
   };
 }
 
