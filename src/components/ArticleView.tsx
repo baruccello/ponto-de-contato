@@ -56,7 +56,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
         <div className="r-hero">
           <div className="r-intro">
             <p className="crumbs"><Link href="/">{T('crumb')}</Link><span aria-hidden="true">/</span><Link href={`/${a.theme}`}>{theme?.name}</Link></p>
-            <span className="pill">{a.type}</span>
+            <span className="r-type"><i aria-hidden="true" />{a.type}</span>
             <h1 tabIndex={-1}>{a.title}</h1>
             <p className="lede">{a.synopsis}</p>
             <Byline a={a} T={T} />

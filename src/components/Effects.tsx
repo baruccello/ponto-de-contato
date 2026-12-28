@@ -243,10 +243,13 @@ export function ReaderFx() {
     };
     place(); addEventListener('resize', place);
     document.fonts.ready.then(place);
-    let lastY = 0;
+    let lastY = scrollY;
+    bar.classList.toggle('away', scrollY < 240);
     const onScroll = () => {
       reader.classList.toggle('reading-body', body.getBoundingClientRect().top < innerHeight * 0.55);
-      if (Math.abs(scrollY - lastY) > 8) { bar.classList.toggle('away', scrollY > lastY && scrollY > 200); lastY = scrollY; }
+      if (scrollY < 240) bar.classList.add('away');
+      else if (Math.abs(scrollY - lastY) > 8) bar.classList.toggle('away', scrollY > lastY);
+      if (Math.abs(scrollY - lastY) > 8) lastY = scrollY;
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
     return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', place); document.body.classList.remove('reading'); };
