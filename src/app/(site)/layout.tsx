@@ -21,6 +21,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6" /></symbol>
                 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6" /></symbol>
                 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9.5 2.5h5" /></symbol>
+                <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2" /><path d="M3.5 10h17M8 2.5V7M16 2.5V7" /></symbol>
               </svg>
               {children}
               <dialog id="dialog" data-lenis-prevent aria-labelledby="dialog-title">

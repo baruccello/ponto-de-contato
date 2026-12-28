@@ -60,7 +60,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             <h1 tabIndex={-1}>{a.title}</h1>
             <p className="lede">{a.synopsis}</p>
             <Byline a={a} T={T} />
-            <p className="r-meta"><span>{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span>{a.min} {T('minread')}</span></p>
+            <p className="r-meta"><span><Icon name="calendar" />{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span><Icon name="clock" />{a.min} {T('minread')}</span></p>
           </div>
           <div className="r-slot" aria-hidden="true" />
         </div>

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Article, Author } from '@/lib/content';
 import type { T } from '@/lib/texts';
 
-export const Icon = ({ name }: { name: 'arrow' | 'left' | 'right' | 'up' | 'down' | 'clock' }) => (
+export const Icon = ({ name }: { name: 'arrow' | 'left' | 'right' | 'up' | 'down' | 'clock' | 'calendar' }) => (
   <svg className="icon" aria-hidden="true"><use href={`#i-${name}`} /></svg>
 );
 
