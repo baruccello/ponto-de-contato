@@ -122,6 +122,7 @@ export function HomeJoin({ L }: { L: SubLabels }) {
           : <p className="sub-ok home-join-ok" role="status">{done ? L.sdup : L.sok}</p>}
         <p className="home-join-note">Grátis. Sem spam. Saia quando quiser.</p>
       </div>
+      <div className="home-join-photo" aria-hidden="true"><span>Foto da equipe</span></div>
     </section>
   );
 }
