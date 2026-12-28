@@ -36,7 +36,7 @@ function useTurnstile(ref: React.RefObject<HTMLDivElement | null>, onToken: (t: 
   }, [ref, onToken]);
 }
 
-function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate'; btn: string; L: SubLabels; ctx: Ctx; onDone: (dup: boolean) => void }) {
+function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate' | 'home'; btn: string; L: SubLabels; ctx: Ctx; onDone: (dup: boolean) => void }) {
   const [open, setOpen] = useState(kind === 'gate');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate'; btn: str
     try {
       const res = await fetch('/api/subscribe', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: em, whatsapp: digits, consent: true, consentText: L.gconsent, origin: kind === 'gate' ? 'Muro' : 'Caixa pequena', theme: ctx.theme, article: ctx.article, site: hp.current!.value, token: token.current })
+        body: JSON.stringify({ email: em, whatsapp: digits, consent: true, consentText: L.gconsent, origin: kind === 'gate' ? 'Muro' : kind === 'home' ? 'Página principal' : 'Caixa pequena', theme: ctx.theme, article: ctx.article, site: hp.current!.value, token: token.current })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setErr(data.error || 'Não foi possível concluir agora. Tente de novo em instantes.'); setBusy(false); return; }
@@ -105,6 +105,23 @@ export function SubGate({ L, ctx }: { L: SubLabels; ctx: Ctx }) {
         <h2 id="gate-t">{L.gtitle}</h2>
         <p>{L.gtext}</p>
         <SubForm kind="gate" btn={L.gbtn} L={L} ctx={ctx} onDone={() => { setDone(true); router.refresh(); }} />
+      </div>
+    </section>
+  );
+}
+
+export function HomeJoin({ L }: { L: SubLabels }) {
+  const [done, setDone] = useState<null | boolean>(null);
+  return (
+    <section className="home-join" aria-labelledby="join-title">
+      <div className="home-join-in">
+        <p className="home-join-kicker"><i aria-hidden="true" />A newsletter e a comunidade</p>
+        <h2 id="join-title">Entre para a nossa comunidade.</h2>
+        <p className="home-join-text">Receba avisos dos novos conteúdos da nossa newsletter no seu e-mail e WhatsApp e torne-se cada vez mais culto.</p>
+        {done === null
+          ? <SubForm kind="home" btn={L.sbtn2} L={L} ctx={{ theme: '', article: 'Página principal' }} onDone={d => setDone(d)} />
+          : <p className="sub-ok home-join-ok" role="status">{done ? L.sdup : L.sok}</p>}
+        <p className="home-join-note">Grátis. Sem spam. Saia quando quiser.</p>
       </div>
     </section>
   );

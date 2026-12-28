@@ -2,14 +2,16 @@ import Link from 'next/link';
 import { SitePage } from '@/components/SitePage';
 import { Byline, Card, Icon, Ava, fmtDate, mainAuthor, translator, articleHref } from '@/components/ui';
 import { HeroFx } from '@/components/Effects';
-import { getThemes, listPublished } from '@/lib/content';
+import { getThemes, getSubscribeCfg, listPublished } from '@/lib/content';
+import { HomeJoin } from '@/components/Subscribe';
+import { subLabels } from '@/lib/sublabels';
 import { getT } from '@/lib/texts';
 import { hexToRgb, inkFor } from '@/lib/colors';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [T, themes, all] = await Promise.all([getT(), getThemes(), listPublished()]);
+  const [T, themes, all, cfg] = await Promise.all([getT(), getThemes(), listPublished(), getSubscribeCfg()]);
   const feature = all[0];
   if (!feature) return <SitePage><div className="shell" style={{ padding: '120px 0' }}><h1 style={{ fontFamily: 'var(--serif)', fontWeight: 300, fontSize: 48 }}>{T('i-latest')}</h1><p style={{ marginTop: 16 }}>Ainda não há artigos publicados.</p></div></SitePage>;
   const th = Object.fromEntries(themes.map(t => [t.slug, t]));
@@ -43,6 +45,7 @@ export default async function Home() {
             <div className="shelf" id="shelf">{rest.map(a => <Card key={a.id} a={a} pill={th[a.theme]?.name || ''} T={T} />)}</div>
           </section>
         )}
+        <HomeJoin L={subLabels(T, cfg)} />
       </div>
       <HeroFx />
     </SitePage>
