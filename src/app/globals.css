@@ -288,7 +288,7 @@ body.reading{padding:var(--sheet-m)}
 .reader.still .r-wash{display:none}
 .r-cover{position:absolute;z-index:1;overflow:hidden;margin:0;pointer-events:none;background:var(--theme)}
 .r-bg{position:fixed;inset:0;z-index:0;overflow:hidden;margin:0;pointer-events:none;opacity:0;transition:opacity .35s var(--ease);background:var(--theme)}
-.r-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%);filter:brightness(.6) blur(6px);transform:scale(1.06);opacity:.22}
+.r-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%);filter:brightness(.6) blur(6px);transform:scale(1.06);opacity:.12}
 .reader.reading-body .r-bg{opacity:1}
 .r-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)}
 .r-light{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(120% 75% at 50% var(--ly,30%),rgb(255 244 222/.1),rgb(0 0 0/.34) 48%,rgb(0 0 0/.8) 100%)}
