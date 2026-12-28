@@ -579,3 +579,11 @@ html[data-theme=dark] .fig-card figcaption{color:#35332f}
 .home-join .sub-form:not(.is-open) .sub-more{display:block}
 .home-join .sub-form .sub-more{animation:r-in .3s var(--ease) backwards}
 @media (max-width:820px){.home-join-in{max-width:640px}}
+
+/* troca claro/escuro: círculo a partir do botão */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+html.theme-anim body,html.theme-anim header,html.theme-anim #site-footer,html.theme-anim .glass,html.theme-anim dialog{transition:background-color .45s var(--ease),color .45s var(--ease)}
+.theme-toggle .icon{transition:transform .5s var(--ease)}
+.theme-toggle:active .icon{transform:rotate(40deg) scale(.9)}
