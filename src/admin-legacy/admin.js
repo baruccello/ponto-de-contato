@@ -79,7 +79,7 @@ export function mountAdmin(env0) {
   const A = { step: env.start || 'login', email: '', user: null, note: '', photo: '', bio: '', photoCredit: '', token: env.token || '' };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const maskMail = m => m.replace(/^(.).*?(@.*)$/, '$1•••$2');
-  const logoSrc = () => '/brand/logo.png';
+  const logoSrc = () => '/brand/logo.svg';
   const field = (id, label, type, extra = '') => `<div class="a-field"><label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" ${extra}><p class="a-err" id="${id}-err" role="alert"></p></div>`;
   const pwField = (id, label, ac) => `<div class="a-field"><label for="${id}">${label}</label><div class="a-pw"><input id="${id}" name="${id}" type="password" autocomplete="${ac}" spellcheck="false"><button type="button" class="a-show" data-show="${id}" aria-pressed="false">Mostrar</button></div><p class="a-err" id="${id}-err" role="alert"></p></div>`;
   const screens = {
