@@ -91,7 +91,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:clamp(42px,min(3.9vw,7.2sv
 .kicker{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;font-size:11px;line-height:1.4;margin-bottom:clamp(16px,2.2svh,26px)}
 .plaque .pill{border-color:currentColor;padding:5px 15px 4px;white-space:nowrap}
 .kicker .time{margin-left:2px}
-.synopsis{font:500 clamp(18px,1.4vw,20.5px)/1.5 var(--sans);letter-spacing:-.008em;max-width:36ch;text-wrap:pretty;margin-bottom:clamp(18px,2.8svh,30px);border-left:3px solid currentColor;padding-left:14px}
+.synopsis{font:italic 450 clamp(20px,1.6vw,23px)/1.45 var(--serif);max-width:34ch;text-wrap:pretty;margin-bottom:clamp(18px,2.8svh,30px);opacity:.92}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid color-mix(in srgb,var(--on-theme) 55%,transparent);padding-top:14px}
 .meta-by{display:flex;align-items:center;gap:12px;min-width:0;font:500 12.5px/1.35 var(--sans)}
 .meta-by .ava{width:34px;height:34px}
@@ -370,7 +370,7 @@ body.reading{padding:var(--sheet-m)}
 }
 
 /* ---------- Abertura do artigo: tipografia ---------- */
-.r-intro .lede{font:500 clamp(19px,1.6vw,22px)/1.5 var(--sans);letter-spacing:-.008em;max-width:36ch;text-wrap:pretty;margin-bottom:30px;border-left:3px solid currentColor;padding-left:14px}
+.r-intro .lede{font:italic 450 clamp(21px,1.8vw,24px)/1.45 var(--serif);max-width:34ch;text-wrap:pretty;margin-bottom:30px;opacity:.92}
 .r-by{display:flex;align-items:center;gap:12px;font:500 13.5px/1.35 var(--sans);margin-bottom:clamp(24px,4svh,40px)}
 .r-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;width:calc(200% + clamp(24px,4vw,72px));margin-top:auto;position:relative;z-index:3;padding-top:18px;border-top:2px solid color-mix(in srgb,var(--on) 55%,transparent);font:500 13px/1.4 var(--sans);letter-spacing:.07em;text-transform:uppercase}
 .r-meta span{display:inline-flex;align-items:center;gap:8px}
