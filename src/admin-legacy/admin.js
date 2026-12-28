@@ -401,7 +401,6 @@ export function mountAdmin(env0) {
     if (!E.cover) p.push('Envie a capa.');
     if (!E.authors.length) p.push('Defina a autoria.');
     if (!hexOk(E.color)) p.push('Escolha a cor do artigo.');
-    if (wordCount() < 5) p.push('Escreva o texto do artigo.');
     return p;
   };
   /* ----- partes da barra lateral ----- */
@@ -720,7 +719,7 @@ export function mountAdmin(env0) {
     else if (k === 'publish') {
       const p = pending();
       if (p.length) { const old = $('#e-pop'); if (old) old.remove(); $('#e-host').insertAdjacentHTML('beforeend', `<div class="e-pop" id="e-pop" role="alert"><strong>Falta para publicar</strong><ul>${p.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="p-act" data-e="closepop">Entendi</button></div>`); return; }
-      eModal('Publicar agora?', `<p class="a-sub" style="text-align:left">O artigo <strong>${esc(E.title)}</strong> fica visível no site${E.date ? ' com a data ' + fmtDate(E.date) : ' com a data de hoje'}. Você pode editá-lo depois.</p>`, 'Publicar', () => { saveNow('publicado', 'Artigo publicado. A página inicial já mostra o mais recente.'); return null; });
+      saveNow('publicado', 'Artigo publicado. A página inicial já mostra o mais recente.');
     }
     else if (k === 'closepop') $('#e-pop').remove();
     else if (k === 'color') { E.colorTouched = true; E.color = b.dataset.c; paintColor(); touch(); }

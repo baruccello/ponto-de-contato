@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { q, one, pool } from './db';
 import { HttpError, type SessionUser } from './session';
-import { sanitizeBody, sanitizeInline, slugify, wordsIn } from './html';
+import { sanitizeBody, sanitizeInline, slugify } from './html';
 import { hexOk } from './colors';
 
 export const sha = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
@@ -47,7 +47,6 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
   if (!theme) throw new HttpError(400, 'Escolha um tema.');
   const types = (await q<{ name: string }>('select name from app_type')).map(t => t.name);
   const type = types.includes(b.type) ? b.type : 'Artigo';
-  if (String(b.html || '').length > 600_000) throw new HttpError(400, 'O texto está grande demais para salvar. Divida em dois artigos ou reduza as imagens coladas no texto.');
   const html = sanitizeBody(String(b.html || ''));
   const notes: Record<string, string> = {};
   for (const [k, v] of Object.entries(b.notes || {})) if (/^[\w-]{1,40}$/.test(k)) notes[k] = sanitizeInline(String(v));
@@ -64,7 +63,6 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
   if (status === 'publicado') {
     const miss: string[] = [];
     if (!title) miss.push('título'); if (!cover) miss.push('capa'); if (!authors.length) miss.push('autoria'); if (!color) miss.push('cor');
-    if (wordsIn(html) < 5) miss.push('texto');
     if (miss.length) throw new HttpError(400, 'Falta para publicar: ' + miss.join(', ') + '.');
   }
 
