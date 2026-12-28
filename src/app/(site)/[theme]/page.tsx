@@ -11,8 +11,10 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ theme: string }> }): Promise<Metadata> {
   const { theme } = await params;
-  const t = (await getThemes()).find(x => x.slug === theme);
-  return t ? { title: t.name, alternates: { canonical: `/${t.slug}` } } : {};
+  const [themes, T] = await Promise.all([getThemes(), getT()]);
+  const t = themes.find(x => x.slug === theme);
+  const description = t ? (T('th-' + t.slug) || undefined) : undefined;
+  return t ? { title: t.name, description, alternates: { canonical: `/${t.slug}` }, openGraph: { title: `${t.name} · Ponto de Contato`, description, type: 'website', locale: 'pt_BR' } } : {};
 }
 
 export default async function ThemePage({ params }: { params: Promise<{ theme: string }> }) {

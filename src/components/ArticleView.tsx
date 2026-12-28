@@ -4,6 +4,7 @@ import { SiteFooter } from '@/components/SiteChrome';
 import { Byline, Icon, fmtDate, articleHref } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
+import { ShareBar } from '@/components/Share';
 import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { hexToRgb, inkFor, readable } from '@/lib/colors';
@@ -65,7 +66,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
           <div className="r-slot" aria-hidden="true" />
         </div>
         <div className="r-wash" aria-hidden="true" />
-        <figure className="r-cover" style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt="" /><div className="r-light" aria-hidden="true" /></figure>
+        <figure className="r-cover" style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt={a.title} /><div className="r-light" aria-hidden="true" /></figure>
         <figure className="r-bg" aria-hidden="true" style={{ ['--focus' as any]: a.bgUrl ? '50% 50%' : (a.coverFocus || '50% 45%') }}><img src={a.bgUrl || a.coverUrl} alt="" /></figure>
         <div className="r-body" id="conteudo" tabIndex={-1}>
           <div className="glass">
@@ -86,7 +87,8 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             {showTail && mode !== 'gate' ? <SubBox L={L} ctx={ctx} /> : null}
             {showTail ? (
               <div className="r-end">
-                {nextUp ? <><p className="label">{T('next')}</p><Link className="row" href={articleHref(nextUp)}><span>{nextUp.title}</span><Icon name="arrow" /></Link></> : null}
+                <ShareBar title={a.title} path={articleHref(a)} />
+                {nextUp ? <><p className="label">{T('next')}</p><Link className="next-card" href={articleHref(nextUp)}>{nextUp.coverUrl ? <img src={nextUp.coverUrl} alt="" loading="lazy" style={{ objectPosition: nextUp.coverFocus }} /> : null}<span><strong>{nextUp.title}</strong>{nextUp.synopsis ? <small>{nextUp.synopsis}</small> : null}</span><Icon name="arrow" /></Link></> : null}
                 <div className="r-links"><Link className="back" href={`/${a.theme}`}><Icon name="left" />{T('backto')} {theme?.name}</Link><Link className="back" href="/"><Icon name="left" />{T('backhome')}</Link></div>
               </div>
             ) : null}

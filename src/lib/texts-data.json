@@ -10,7 +10,7 @@
     "id": "f-tag",
     "g": "Cabeçalho e rodapé",
     "l": "Frase do rodapé",
-    "def": "Um espaço para ler, pensar e encontrar novas perspectivas.",
+    "def": "Saia do senso comum, sem medo de questionar.",
     "m": true
   },
   {
@@ -108,7 +108,7 @@
     "id": "th-filosofia",
     "g": "Descrição de cada tema",
     "l": "Filosofia",
-    "def": "",
+    "def": "Ensaios de filosofia para pensar com fontes, argumentos e liberdade.",
     "m": true,
     "th": "filosofia"
   },
@@ -116,7 +116,7 @@
     "id": "th-teologia",
     "g": "Descrição de cada tema",
     "l": "Teologia",
-    "def": "",
+    "def": "Teologia como investigação: textos, história e perguntas sem medo.",
     "m": true,
     "th": "teologia"
   },
@@ -124,7 +124,7 @@
     "id": "th-musica",
     "g": "Descrição de cada tema",
     "l": "Música",
-    "def": "",
+    "def": "Música pensada por dentro: obras, intérpretes e o que elas dizem de nós.",
     "m": true,
     "th": "musica"
   },
@@ -132,7 +132,7 @@
     "id": "th-cinema",
     "g": "Descrição de cada tema",
     "l": "Cinema",
-    "def": "",
+    "def": "Cinema como janela da cultura: filmes, imagens e ideias.",
     "m": true,
     "th": "cinema"
   },
@@ -140,7 +140,7 @@
     "id": "th-cultura",
     "g": "Descrição de cada tema",
     "l": "Cultura",
-    "def": "",
+    "def": "Cultura, costumes e o espírito do tempo, sem senso comum.",
     "m": true,
     "th": "cultura"
   },
@@ -155,7 +155,7 @@
     "id": "s-lede",
     "g": "Página Sobre",
     "l": "Chamada (opcional)",
-    "def": "",
+    "def": "Newsletter e comunidade de ensaios sobre filosofia, teologia, música, cinema e cultura — para discutir assuntos profundos sem medo do questionamento.",
     "m": true
   },
   {
@@ -169,7 +169,7 @@
     "id": "s-writers",
     "g": "Página Sobre",
     "l": "Texto de quem escreve",
-    "def": "O Ponto de Contato é escrito por [PREENCHER: quem escreve, em uma ou duas frases]. Cada texto é assinado, e o nome do autor, no alto do artigo, abre uma pequena apresentação com foto e biografia.",
+    "def": "Baruc Silva tem 25 anos, é casado com Andressa e atua como violoncelista da Orquestra 2 de Julho, do NEOJIBA. Também é estrategista júnior na Intelli.ai. Escreve poemas e ensaios sobre teologia, filosofia, música, cinema e cultura, e é o fundador do Ponto de Contato — um espaço para sair do senso comum sem medo de perguntar. Cada texto é assinado, e o nome do autor, no alto do artigo, abre uma pequena apresentação.",
     "m": true
   },
   {
