@@ -69,7 +69,6 @@ function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate' | 'home';
   return (
     <form className={`sub-form${open ? ' is-open' : ''}`} data-sub={kind} noValidate onSubmit={submit} onFocus={() => setOpen(true)}>
       <label className="sub-f"><span>{L.femail}</span><input ref={email} type="email" name="email" autoComplete="email" inputMode="email" spellCheck={false} placeholder="seu@email.com" onChange={() => setErr('')} /></label>
-      <label className="sub-f sub-more"><span>{waLabel}</span><input type="tel" name="wa" autoComplete="tel-national" inputMode="tel" placeholder="(71) 99999-9999" value={wa} onChange={e => { setWa(maskWa(e.target.value)); setErr(''); }} /></label>
       <label className="sub-hp" aria-hidden="true">Não preencha este campo <input ref={hp} type="text" name="site" tabIndex={-1} autoComplete="off" /></label>
       <label className="sub-c sub-more"><input ref={ok} type="checkbox" name="ok" onChange={() => setErr('')} /><span>{L.gconsent} <a href="/privacidade" className="sub-pl" target="_blank">{L.privacy}</a></span></label>
       {SITE_KEY ? <div ref={ts} className="sub-more" /> : null}
@@ -116,7 +115,7 @@ export function HomeJoin({ L }: { L: SubLabels }) {
     <section className="home-join" aria-labelledby="join-title">
       <div className="home-join-in">
         <h2 id="join-title">Entre para a nossa comunidade.</h2>
-        <p className="home-join-text">Receba avisos dos novos conteúdos da nossa newsletter no seu e-mail e WhatsApp e torne-se cada vez mais culto, sem ter medo de questionar.</p>
+        <p className="home-join-text">Receba avisos dos novos conteúdos da nossa newsletter no seu e-mail e torne-se cada vez mais culto, sem ter medo de questionar.</p>
         {done === null
           ? <SubForm kind="home" btn={L.sbtn2} L={L} ctx={{ theme: '', article: 'Página principal' }} onDone={d => setDone(d)} />
           : <p className="sub-ok home-join-ok" role="status">{done ? L.sdup : L.sok}</p>}
