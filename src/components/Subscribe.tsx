@@ -119,7 +119,7 @@ export function HomeJoin({ L }: { L: SubLabels }) {
         {done === null
           ? <SubForm kind="home" btn={L.sbtn2} L={L} ctx={{ theme: '', article: 'Página principal' }} onDone={d => setDone(d)} />
           : <p className="sub-ok home-join-ok" role="status">{done ? L.sdup : L.sok}</p>}
-        <ul className="home-join-checks"><li>Gratuito para começar</li><li>Só os artigos, sem spam</li><li>Saia quando quiser</li></ul>
+        <ul className="home-join-checks"><li>Gratuito</li><li>Sem spam</li><li>Saia quando quiser</li></ul>
       </div>
       <div className="home-join-photo" aria-hidden="true"><span>Foto da equipe</span></div>
     </section>
