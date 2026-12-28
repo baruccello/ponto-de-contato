@@ -100,7 +100,7 @@
 .p-ph{opacity:.85}
 .p-main{min-width:0}
 .p-main h3{font:400 clamp(19px,1.6vw,22px)/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 5px}
-.p-syn{margin:0 0 10px;font:400 13px/1.55 var(--sans);color:#4a4742;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-syn{margin:0 0 10px;font:500 13.5px/1.55 var(--sans);color:#33302b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;font:400 12px/1.3 var(--sans)}
 .p-meta .pill{border:1px solid var(--black);border-radius:99px;padding:3px 11px 2px;font-size:11px;display:inline-flex;align-items:center;color:var(--black)}
 .p-by{color:#4a4742}
@@ -158,7 +158,7 @@
 .e-page{max-width:760px;margin-inline:auto}
 #e-title{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0;margin:0 0 28px;font:500 clamp(34px,4.4vw,52px)/1.08 var(--serif);letter-spacing:-.012em;color:var(--black)}
 #e-title::placeholder{color:#a9a59d}
-#e-sub{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0;margin:-12px 0 34px;font:400 clamp(16.5px,1.5vw,19px)/1.55 var(--sans);letter-spacing:-.005em;color:#4a4742}
+#e-sub{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0 0 0 14px;margin:-12px 0 34px;font:500 clamp(18px,1.7vw,20.5px)/1.5 var(--sans);letter-spacing:-.008em;color:#2b2925;border-left:3px solid #285d5c}
 #e-sub::placeholder{color:#b3afa6}
 #e-body{outline:0;min-height:40svh}
 #e-body.empty>p:first-child::before{content:"Comece a escrever aqui. Selecione um trecho para formatar.";color:#8a867f;pointer-events:none}
