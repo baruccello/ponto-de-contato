@@ -115,11 +115,11 @@ export function HomeJoin({ L }: { L: SubLabels }) {
     <section className="home-join" aria-labelledby="join-title">
       <div className="home-join-in">
         <h2 id="join-title">Entre para a nossa comunidade.</h2>
-        <p className="home-join-text">Receba os novos artigos no seu e-mail às segundas, quartas e sextas, participe da conversa e torne-se cada vez mais culto, sem ter medo de questionar.</p>
+        <p className="home-join-text">Receba os novos artigos no seu e-mail às segundas, quartas e sextas, participe da conversa. Informação confiável para quem quer compreender melhor o mundo, sem medo de questionar.</p>
         {done === null
           ? <SubForm kind="home" btn={L.sbtn2} L={L} ctx={{ theme: '', article: 'Página principal' }} onDone={d => setDone(d)} />
           : <p className="sub-ok home-join-ok" role="status">{done ? L.sdup : L.sok}</p>}
-        <p className="home-join-note">Grátis. Sem spam. Saia quando quiser.</p>
+        <ul className="home-join-checks"><li>100% gratuito</li><li>Sem spam, só conteúdo relevante</li><li>Cancele quando quiser</li></ul>
       </div>
       <div className="home-join-photo" aria-hidden="true"><span>Foto da equipe</span></div>
     </section>
