@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const themeSlug = String(b.theme || '').slice(0, 40);
   const theme = themeSlug ? (await one<{ name: string }>('select name from app_theme where slug=$1', [themeSlug]))?.name || '' : '';
   const article = String(b.article || '').slice(0, 200);
-  const origin = b.origin === 'Muro' ? 'Muro' : 'Caixa pequena';
+  const origin = ['Muro', 'Página principal', 'Caixa pequena'].includes(b.origin) ? b.origin : 'Caixa pequena';
 
   const row = await one<{ inserted: boolean }>(
     `insert into app_subscriber (email, email_key, whatsapp, theme, article, origin, consent_text, ip_hash)
