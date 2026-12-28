@@ -115,7 +115,6 @@ export function HomeJoin({ L }: { L: SubLabels }) {
   return (
     <section className="home-join" aria-labelledby="join-title">
       <div className="home-join-in">
-        <p className="home-join-kicker"><i aria-hidden="true" />A newsletter e a comunidade</p>
         <h2 id="join-title">Entre para a nossa comunidade.</h2>
         <p className="home-join-text">Receba avisos dos novos conteúdos da nossa newsletter no seu e-mail e WhatsApp e torne-se cada vez mais culto, sem ter medo de questionar.</p>
         {done === null
