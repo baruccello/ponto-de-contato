@@ -268,7 +268,7 @@ dialog::backdrop{background:rgb(17 17 17/.46)}
 /* ---------- Leitura ---------- */
 body.reading{padding:var(--sheet-m)}
 .reader{position:relative;max-width:var(--max);margin-inline:auto;background:var(--white)}
-.r-hero{position:relative;display:grid;grid-template-columns:1fr 1fr;height:calc(82svh - var(--sheet-m));min-height:520px;background:var(--theme);color:var(--on);border-radius:var(--sheet-r) var(--sheet-r) 0 0}
+.r-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;height:calc(82svh - var(--sheet-m));min-height:520px;background:var(--theme);color:var(--on);border-radius:var(--sheet-r) var(--sheet-r) 0 0}
 .r-intro{position:relative;z-index:2;background:color-mix(in srgb,var(--theme) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:var(--sheet-r) 0 0 0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:72px clamp(24px,4vw,72px) 36px}
 .crumbs{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font:500 12.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:clamp(24px,4.5svh,44px)}
 .crumbs a{display:inline-flex;align-items:center;padding:8px 13px;border:1.5px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:99px;text-decoration:none;transition:background-color .2s,border-color .2s}
@@ -283,7 +283,7 @@ body.reading{padding:var(--sheet-m)}
 .r-type{display:inline-flex;align-items:center;gap:10px;font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
 .r-type i{width:9px;height:9px;background:currentColor;flex:none}
 .r-intro h1{margin:0 0 20px;font-size:clamp(40px,min(4.6vw,7.8svh),74px);text-wrap:balance}
-.r-slot{margin:96px clamp(20px,3vw,48px) 0 0;height:calc(100% - 96px)}
+.r-slot{margin:96px clamp(20px,3vw,48px) 40px 0;min-height:0}
 .r-wash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:var(--theme)}
 .reader.still .r-wash{display:none}
 .r-cover{position:absolute;z-index:1;overflow:hidden;margin:0;pointer-events:none;background:var(--theme)}
