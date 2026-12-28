@@ -156,9 +156,9 @@
 .e-layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .e-main{min-width:0;padding:clamp(28px,5vw,64px) clamp(18px,4vw,56px) 120px}
 .e-page{max-width:760px;margin-inline:auto}
-#e-title{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0;margin:0 0 28px;font:300 clamp(34px,4.4vw,52px)/1.08 var(--serif);letter-spacing:-.018em;color:var(--black)}
+#e-title{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0;margin:0 0 28px;font:500 clamp(34px,4.4vw,52px)/1.08 var(--serif);letter-spacing:-.012em;color:var(--black)}
 #e-title::placeholder{color:#a9a59d}
-#e-sub{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0;margin:-12px 0 34px;font:300 clamp(19px,2vw,24px)/1.4 var(--serif);color:#5a574f}
+#e-sub{display:block;width:100%;border:0;outline:0;resize:none;overflow:hidden;background:none;padding:0;margin:-12px 0 34px;font:400 clamp(16.5px,1.5vw,19px)/1.55 var(--sans);letter-spacing:-.005em;color:#4a4742}
 #e-sub::placeholder{color:#b3afa6}
 #e-body{outline:0;min-height:40svh}
 #e-body.empty>p:first-child::before{content:"Comece a escrever aqui. Selecione um trecho para formatar.";color:#8a867f;pointer-events:none}
