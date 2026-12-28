@@ -197,14 +197,14 @@
     "id": "gtext",
     "g": "Cadastro de leitores",
     "l": "Muro: texto",
-    "def": "Para continuar a leitura, deixe seu e-mail e seu WhatsApp para receber os próximos conteúdos do Ponto de Contato. Você só precisa fazer isso uma vez neste dispositivo.",
+    "def": "Para continuar a leitura, deixe seu e-mail para receber os próximos conteúdos do Ponto de Contato. Você só precisa fazer isso uma vez neste dispositivo.",
     "m": true
   },
   {
     "id": "gconsent",
     "g": "Cadastro de leitores",
     "l": "Frase de consentimento",
-    "def": "Aceito receber atualizações do Ponto de Contato por e-mail e WhatsApp e posso sair da lista quando quiser.",
+    "def": "Aceito receber atualizações do Ponto de Contato por e-mail e posso sair da lista quando quiser.",
     "m": true
   },
   {
@@ -232,7 +232,7 @@
     "id": "ssub",
     "g": "Cadastro de leitores",
     "l": "Caixa pequena: complemento",
-    "def": "Por e-mail ou WhatsApp.",
+    "def": "Por e-mail.",
     "m": false
   },
   {
@@ -330,7 +330,7 @@
     "id": "p2x",
     "g": "Política de privacidade",
     "l": "Seção 2: texto",
-    "def": "Seu e-mail e, se você quiser informar, seu número de WhatsApp. Também guardamos o tema e o artigo em que você se cadastrou, a data e a hora do cadastro e o registro do seu consentimento.",
+    "def": "Seu e-mail. Também guardamos o tema e o artigo em que você se cadastrou, a data e a hora do cadastro e o registro do seu consentimento.",
     "m": true
   },
   {
@@ -344,7 +344,7 @@
     "id": "p3x",
     "g": "Política de privacidade",
     "l": "Seção 3: texto",
-    "def": "Para enviar os próximos textos do Ponto de Contato por e-mail e, se você informou o número, por WhatsApp, e para liberar a leitura completa dos artigos longos. Não vendemos nem cedemos seus dados para anúncios.",
+    "def": "Para enviar os próximos textos do Ponto de Contato por e-mail e para liberar a leitura completa dos artigos longos. Não vendemos nem cedemos seus dados para anúncios.",
     "m": true
   },
   {
