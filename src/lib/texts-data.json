@@ -10,7 +10,7 @@
     "id": "f-tag",
     "g": "Cabeçalho e rodapé",
     "l": "Frase do rodapé",
-    "def": "Saia do senso comum, sem medo de questionar.",
+    "def": "Um espaço para ler, pensar e encontrar novas perspectivas.",
     "m": true
   },
   {
@@ -108,7 +108,7 @@
     "id": "th-filosofia",
     "g": "Descrição de cada tema",
     "l": "Filosofia",
-    "def": "Ensaios de filosofia para pensar com fontes, argumentos e liberdade.",
+    "def": "",
     "m": true,
     "th": "filosofia"
   },
@@ -116,7 +116,7 @@
     "id": "th-teologia",
     "g": "Descrição de cada tema",
     "l": "Teologia",
-    "def": "Teologia como investigação: textos, história e perguntas sem medo.",
+    "def": "",
     "m": true,
     "th": "teologia"
   },
@@ -124,7 +124,7 @@
     "id": "th-musica",
     "g": "Descrição de cada tema",
     "l": "Música",
-    "def": "Música pensada por dentro: obras, intérpretes e o que elas dizem de nós.",
+    "def": "",
     "m": true,
     "th": "musica"
   },
@@ -132,7 +132,7 @@
     "id": "th-cinema",
     "g": "Descrição de cada tema",
     "l": "Cinema",
-    "def": "Cinema como janela da cultura: filmes, imagens e ideias.",
+    "def": "",
     "m": true,
     "th": "cinema"
   },
@@ -140,7 +140,7 @@
     "id": "th-cultura",
     "g": "Descrição de cada tema",
     "l": "Cultura",
-    "def": "Cultura, costumes e o espírito do tempo, sem senso comum.",
+    "def": "",
     "m": true,
     "th": "cultura"
   },

@@ -4,7 +4,6 @@ import { SiteFooter } from '@/components/SiteChrome';
 import { Byline, Icon, fmtDate, articleHref } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
-import { ShareBar } from '@/components/Share';
 import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { hexToRgb, inkFor, readable } from '@/lib/colors';
@@ -87,7 +86,6 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             {showTail && mode !== 'gate' ? <SubBox L={L} ctx={ctx} /> : null}
             {showTail ? (
               <div className="r-end">
-                <ShareBar title={a.title} path={articleHref(a)} />
                 {nextUp ? <><p className="label">{T('next')}</p><Link className="next-card" href={articleHref(nextUp)}>{nextUp.coverUrl ? <img src={nextUp.coverUrl} alt="" loading="lazy" style={{ objectPosition: nextUp.coverFocus }} /> : null}<span><strong>{nextUp.title}</strong>{nextUp.synopsis ? <small>{nextUp.synopsis}</small> : null}</span><Icon name="arrow" /></Link></> : null}
                 <div className="r-links"><Link className="back" href={`/${a.theme}`}><Icon name="left" />{T('backto')} {theme?.name}</Link><Link className="back" href="/"><Icon name="left" />{T('backhome')}</Link></div>
               </div>
