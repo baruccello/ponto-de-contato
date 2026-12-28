@@ -558,8 +558,8 @@ html[data-theme=dark] .fig-card figcaption{color:#35332f}
 .home-join .sub-form{grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:560px}
 .home-join .sub-form .sub-f:first-child{grid-row:1;grid-column:1}
 .home-join .sub-form .sub-f:first-child span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.home-join .sub-form .sub-btn{grid-row:1;grid-column:2;height:46px;padding:0 24px;background:#111;border-color:#111}
-.home-join .sub-form .sub-btn:hover{background:#fff;color:#111}
+.home-join .sub-form .sub-btn{grid-row:1;grid-column:2;height:46px;padding:0 24px;background:#fff;border-color:#fff;color:#111;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.home-join .sub-form .sub-btn:hover{background:#111;border-color:#111;color:#fff}
 .home-join .sub-form>.sub-more,.home-join .sub-form>.sub-err{grid-column:1/-1}
 .home-join .sub-form:not(.is-open) .sub-more{display:none}
 .home-join .sub-f i{color:rgb(255 255 255/.75)}
