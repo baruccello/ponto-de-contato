@@ -424,10 +424,13 @@ export function mountAdmin(env0) {
     <details><summary>Versões</summary><div id="s-versions"></div></details>`;
   const paintCover = () => {
     const [x, y] = E.focus;
+    if (E.cover && E.coverAspectFor !== E.cover) { E.coverAspectFor = E.cover; const im = new Image(); im.onload = () => { E.coverAspect = im.naturalWidth / im.naturalHeight; }; im.src = E.cover; }
+    const crop = (ratio, label, wide) => `<figure${wide ? ' style="grid-column:1/-1"' : ''}><div class="e-crop-drag" data-crop-drag title="Arraste para reposicionar a imagem" style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:${ratio}"></div><figcaption>${label}</figcaption></figure>`;
     $('#s-cover').innerHTML = `<label class="a-file e-up"><input type="file" accept="image/*" data-e-file="cover">${E.cover ? 'Trocar capa' : 'Enviar capa'}</label>
-      ${E.cover ? `<p class="a-hint">Clique na imagem para escolher o ponto de foco. É o que fica visível quando a capa é cortada.</p>
+      ${E.cover ? `<p class="a-hint"><strong>Arraste a imagem nas prévias</strong> para escolher como ela aparece na página principal. Também dá para clicar na imagem maior e marcar o ponto de foco.</p>
       <div class="e-cover" id="e-cover" role="button" tabindex="0" aria-label="Escolher o ponto de foco da capa" style="background-image:url(${E.cover})"><i style="left:${x}%;top:${y}%"></i></div>
-      <div class="e-crops"><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:3/2"></div><figcaption>Card</figcaption></figure><figure><div style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:16/9"></div><figcaption>Página inicial</figcaption></figure></div>` : '<p class="a-hint">Clique no botão verde para enviar a imagem de capa. Uma imagem grande e nítida, de preferência na horizontal.</p>'}`;
+      <div class="e-crops">${crop('2/1', 'Destaque da página principal — arraste', true)}${crop('4/4.45', 'Card na página principal — arraste')}${crop('9/10', 'Abertura do artigo — arraste')}</div>
+      <p class="a-hint">A posição vale para o destaque, os cards e a abertura do artigo. O tamanho recomendado da capa é 2160 × 2400px (9:10).</p>` : '<p class="a-hint">Clique no botão verde para enviar a imagem de capa. Tamanho recomendado: 2160 × 2400px (9:10).</p>'}`;
   };
   const paintBg = () => {
     $('#s-bg').innerHTML = `<p class="a-hint">Opcional. Imagem-moldura que aparece dos dois lados da folha de leitura. Sem ela, fica a capa atrás do texto.</p>
@@ -688,6 +691,25 @@ export function mountAdmin(env0) {
   }
   const leaveEditor = text => { P.page = 'lista'; P.view = 'todos'; if (text) toast(text); E = null; paintPanel(); };
 
+  /* arrastar a capa nas prévias para reposicionar (destaque e card da página principal) */
+  adminEl.addEventListener('pointerdown', ev => {
+    const box = ev.target.closest && ev.target.closest('[data-crop-drag]');
+    if (!box || !E) return;
+    ev.preventDefault();
+    const r = box.getBoundingClientRect(), aspect = E.coverAspect || 0.9;
+    const imgW = Math.max(r.width, r.height * aspect), imgH = Math.max(r.height, r.width / aspect);
+    const startX = ev.clientX, startY = ev.clientY, [fx, fy] = E.focus;
+    box.setPointerCapture(ev.pointerId); box.classList.add('dragging');
+    const move = e2 => {
+      const nx = imgW > r.width ? fx - (e2.clientX - startX) / (imgW - r.width) * 100 : fx;
+      const ny = imgH > r.height ? fy - (e2.clientY - startY) / (imgH - r.height) * 100 : fy;
+      E.focus = [Math.max(0, Math.min(100, Math.round(nx))), Math.max(0, Math.min(100, Math.round(ny)))];
+      adminEl.querySelectorAll('[data-crop-drag]').forEach(d => { d.style.backgroundPosition = `${E.focus[0]}% ${E.focus[1]}%`; });
+      const dot = adminEl.querySelector('#e-cover i'); if (dot) { dot.style.left = E.focus[0] + '%'; dot.style.top = E.focus[1] + '%'; }
+    };
+    const up = () => { box.classList.remove('dragging'); box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); touch(); };
+    box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  });
   /* eventos do editor */
   adminEl.addEventListener('mousedown', ev => { if (ev.target.closest('.e-float')) ev.preventDefault(); });
   adminEl.addEventListener('click', ev => {

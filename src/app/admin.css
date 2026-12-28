@@ -188,7 +188,10 @@
 .e-add .p-act:hover{background:#285d5c;color:#fff}
 .e-cover{position:relative;aspect-ratio:3/2;background-size:cover;background-position:center;cursor:crosshair;border-radius:3px;margin-bottom:12px}
 .e-cover i{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #111;pointer-events:none}
-.e-crops{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.e-crops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.e-crop-drag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.e-crop-drag:hover{outline:2px solid #285d5c;outline-offset:-2px}
+.e-crop-drag.dragging{cursor:grabbing;outline:2px solid #285d5c;outline-offset:-2px}
 .e-crops figure{margin:0}.e-crops div{background-size:cover;border-radius:2px}
 .e-crops figcaption{margin-top:5px;font:400 11px/1 var(--sans);color:#4a4742}
 .e-sw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}

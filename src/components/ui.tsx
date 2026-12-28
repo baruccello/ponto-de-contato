@@ -71,7 +71,7 @@ export function Entry({ a, T }: { a: Article; T: T }) {
   return (
     <li>
       <Link href={articleHref(a)}>
-        <span className="thumb"><img src={a.coverUrl} alt="" loading="lazy" /></span>
+        <span className="thumb"><img src={a.coverUrl} alt="" loading="lazy" style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} /></span>
         <span><h3>{a.title}</h3><p>{a.synopsis}</p><ByMini a={a} /></span>
         <span className="side"><span className="pill">{a.type}</span><span>{a.min} {T('min')}</span><Icon name="arrow" /></span>
       </Link>
