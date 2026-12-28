@@ -49,7 +49,7 @@ header{position:sticky;top:0;z-index:5;background:rgb(255 255 255/.94);backdrop-
 .brand{justify-self:start;display:block;width:172px}
 /* o PNG original tem margem transparente: o recuo negativo alinha o desenho ao grid sem alterar o arquivo */
 .brand{position:relative}
-.brand img{display:block;width:100%;height:auto;margin-left:-3.83%;transition:opacity .3s}
+.brand img{display:block;width:100%;height:auto;transition:opacity .3s}
 .brand:hover img,.brand:focus-visible img{opacity:.7}
 .nav{display:flex;gap:clamp(2px,.8vw,12px)}
 .nav a{--c:var(--black);position:relative;padding:14px 18px;border-radius:var(--radius);font-size:14px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:background-color .25s}
@@ -311,7 +311,7 @@ body.reading{padding:var(--sheet-m)}
 #site-footer{padding-top:64px;padding-bottom:22px;background:#fff;color:#111;border-radius:var(--sheet-r);font-size:12.5px}
 .reader>#site-footer{position:relative;z-index:2}
 .foot-main{display:flex;justify-content:space-between;align-items:flex-start;gap:48px;border-top:3px solid var(--brand);padding-block:44px 48px}
-.foot-logo{display:block;width:150px;margin-left:-6px}
+.foot-logo{display:block;width:150px}
 .foot-logo img{display:block;width:100%;height:auto}
 .foot-brand p{max-width:34ch;margin:18px 0 24px;color:#555;line-height:1.65;font-weight:400}
 .foot-inst{display:flex;gap:12px}

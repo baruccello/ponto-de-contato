@@ -8,7 +8,7 @@ export function SiteHeader({ themes, T }: { themes: Theme[]; T: T }) {
   return (
     <header className="shell">
       <div className="header-inner">
-        <Link className="brand" href="/" aria-label="Ponto de Contato, início"><img src="/brand/logo.png" width={1513} height={566} alt="" /></Link>
+        <Link className="brand" href="/" aria-label="Ponto de Contato, início"><img src="/brand/logo.svg" width={520} height={181} alt="" /></Link>
         <NavLinks themes={themes.map(t => ({ slug: t.slug, name: t.name }))} />
         <div className="tools">
           <button className="icon-button" data-action="search" aria-label="Buscar artigos" aria-haspopup="dialog"><svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8" /><path d="m15.6 15.6 4.9 4.9" /></svg></button>
@@ -29,7 +29,7 @@ export function SiteFooter({ themes, T, contact }: { themes: Theme[]; T: T; cont
     <footer className="shell" id="site-footer">
       <div className="foot-main">
         <div className="foot-brand">
-          <Link className="foot-logo" href="/" aria-label="Ponto de Contato, início"><img src="/brand/logo.png" width={1513} height={566} alt="" /></Link>
+          <Link className="foot-logo" href="/" aria-label="Ponto de Contato, início"><img src="/brand/logo.svg" width={520} height={181} alt="" /></Link>
           <p>{T('f-tag')}</p>
           <nav className="foot-inst" aria-label="Institucional">
             <Link className="flink" href="/sobre">{T('f-about')}<Icon name="arrow" /></Link>
