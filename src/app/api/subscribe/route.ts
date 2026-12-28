@@ -46,10 +46,15 @@ export async function POST(req: Request) {
     try { await syncPending(); } catch (e) { console.error('Planilha:', e); }
     try {
       const base = (process.env.BETTER_AUTH_URL || '').replace(/\/$/, '');
+      const latest = await one<{ title: string; slug: string }>(
+        `select title, slug from app_article where status='publicado' and (published_at is null or published_at <= now()) order by published_at desc nulls last limit 1`);
+      const start = latest && base
+        ? `vale começar por "${latest.title}": ${base}/artigo/${latest.slug}`
+        : 'vale começar pela nossa página principal' + (base ? `: ${base}` : '');
       await sendMail({
         to: email,
-        subject: 'Você entrou para o Ponto de Contato',
-        text: `Olá.\n\nSeu cadastro no Ponto de Contato foi confirmado. A partir de agora, você recebe os novos artigos e conteúdos da nossa comunidade: teologia, filosofia, música, cinema e cultura, sem senso comum e sem medo de perguntar.\n\n${base ? `Leia os textos em ${base}\n\n` : ''}Se você não fez este cadastro, ignore este e-mail.`
+        subject: 'Bem-vindo ao Ponto de Contato',
+        text: `Olá.\n\nVocê entrou para o Ponto de Contato.\n\nEstudamos temas como teologia, filosofia, música, cinema e cultura para discutir assuntos profundos sem medo do questionamento. Os novos artigos chegam no seu e-mail às segundas, quartas e sexta-feiras, com leituras pensadas para render reflexão e conversa.\n\nEnquanto o próximo texto não sai, ${start}. Se você quiser garantir que os próximos envios não caiam em promoções ou spam, basta adicionar este endereço aos seus contatos.\n\nA troca com quem lê faz parte do projeto. Se quiser responder a este e-mail contando o que trouxe você até aqui, lemos e respondemos cada mensagem.\n\nSe você não fez este cadastro, ignore este e-mail.\n\nEquipe editorial do Ponto de Contato`
       });
     } catch (e) { console.error('Boas-vindas:', e); }
   });
