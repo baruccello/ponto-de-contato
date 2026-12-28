@@ -55,7 +55,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
         <nav className="r-bar" aria-label="Navegação da leitura"><Link href={`/${a.theme}`}><Icon name="left" />{T('back')}</Link></nav>
         <div className="r-hero">
           <div className="r-intro">
-            <p className="crumbs"><Link href="/">{T('crumb')}</Link><span aria-hidden="true">/</span><Link href={`/${a.theme}`}>{theme?.name}</Link></p>
+            <p className="crumbs"><Link className="crumb-home" href="/"><Icon name="left" />Voltar ao início</Link><span className="crumb-theme"><span aria-hidden="true">/</span><Link href={`/${a.theme}`}>{theme?.name}</Link></span></p>
             <span className="r-type"><i aria-hidden="true" />{a.type}</span>
             <h1 tabIndex={-1}>{a.title}</h1>
             <p className="lede">{a.synopsis}</p>
