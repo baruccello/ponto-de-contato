@@ -30,7 +30,7 @@ export default async function Home() {
           </div>
           <div className="plaque">
             <p className="latest-tag">{T('i-recent')}</p>
-            <p className="kicker"><span className="pill">{feature.type}</span><span className="pill">{th[feature.theme]?.name}</span><span className="time"><Icon name="clock" />{feature.min} {T('min')}</span>{feature.audio ? <span className="ia-mark" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade"><svg className="a11y-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5c2.7.8 5.3 1.2 8 1.2s5.3-.4 8-1.2l-.7 2c-2 .6-4 .9-5.8 1v3l2.3 6.5h-2.4L12 16.5 10.6 21H8.2l2.3-6.5v-3c-1.8-.1-3.8-.4-5.8-1z"/></svg></span> : null}</p>
+            <p className="kicker"><span className="pill">{feature.type}</span><span className="pill">{th[feature.theme]?.name}</span><span className="time"><Icon name="clock" />{feature.min} {T('min')}</span>{feature.audio ? <span className="ia-mark" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade"><svg className="a11y-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v-7H7v-.5A5 5 0 0 1 17 9.5V10h-2v7h1a3 3 0 0 0 3-3v-4a7 7 0 0 0-7-7z"/></svg></span> : null}</p>
             <h1 id="feature-title" data-size={titleSize(feature.title)}><Link prefetch className="title-link" href={articleHref(feature)}>{feature.title}</Link></h1>
             <p className="synopsis">{feature.synopsis}</p>
             <div className="meta">
