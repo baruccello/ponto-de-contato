@@ -61,7 +61,7 @@ export function ListenButton({ track }: { track: Track }) {
   return (
     <button type="button" className="listen" onClick={() => toggle(track)}>
       <span className="listen-ico"><Ico n={on ? 'pause' : 'play'} size={18} /></span>
-      <span className="listen-label">{label}<small className="listen-kind">{track.episode ? 'Episódio em áudio' : <><i className="ia-mark" aria-hidden="true">✦</i> Acessibilidade</>}</small></span>
+      <span className="listen-label">{label}<small className="listen-kind">{track.episode ? 'Episódio em áudio' : <><i className="ia-mark" aria-hidden="true"><svg className="a11y-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5c2.7.8 5.3 1.2 8 1.2s5.3-.4 8-1.2l-.7 2c-2 .6-4 .9-5.8 1v3l2.3 6.5h-2.4L12 16.5 10.6 21H8.2l2.3-6.5v-3c-1.8-.1-3.8-.4-5.8-1z"/></svg></i> Acessibilidade</>}</small></span>
       <Wave seed={track.id} bars={9} playing={on} />
       {minutes(track.dur) ? <span className="listen-min">{minutes(track.dur)} min</span> : null}
     </button>
@@ -152,7 +152,7 @@ export function AudioDock() {
         <div className="player-in">
           <div className="player-top">
             <button type="button" onClick={() => openPlayer(false)} aria-label="Minimizar o player"><Ico n="down" size={24} /></button>
-            <span>{copied ? 'Link copiado' : <>{t.episode ? 'Episódio' : 'Artigo narrado'}{t.episode ? null : <i className="ia-mark" title="Narração por IA" aria-label="Narração por IA">✦</i>}</>}</span>
+            <span>{copied ? 'Link copiado' : <>{t.episode ? 'Episódio' : 'Artigo narrado'}{t.episode ? null : <i className="ia-mark" title="Narração por IA" aria-label="Narração por IA"><svg className="a11y-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5c2.7.8 5.3 1.2 8 1.2s5.3-.4 8-1.2l-.7 2c-2 .6-4 .9-5.8 1v3l2.3 6.5h-2.4L12 16.5 10.6 21H8.2l2.3-6.5v-3c-1.8-.1-3.8-.4-5.8-1z"/></svg></i>}</>}</span>
             <button type="button" onClick={share} aria-label="Compartilhar"><Ico n="share" size={22} /></button>
           </div>
           {t.cover ? <img className="player-cover cut-img" data-cut={t.cut} src={t.cover} alt="" style={{ objectPosition: t.focus }} /> : null}

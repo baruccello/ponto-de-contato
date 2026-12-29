@@ -128,3 +128,5 @@ body:has(dialog.player[open]) .dock{display:none}
 body.has-audio .listen{bottom:104px}
 
 .player-logo{height:26px;width:auto;filter:invert(1);opacity:.92}
+
+.a11y-ico{width:15px;height:15px;fill:currentColor;vertical-align:-2px;display:inline-block}

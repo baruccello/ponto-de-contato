@@ -60,7 +60,7 @@ export function Card({ a, pill, T, themeColor }: { a: Article; pill: string; T: 
         <Link prefetch className="card-link" href={articleHref(a)} aria-label={a.title} />
         <img src={a.coverUrl} alt="" width={640} height={760} loading="lazy" draggable={false} style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} />
         <div className="card-text">
-          <p className="card-meta"><span className="pill">{pill}</span><span className="time"><Icon name="clock" />{a.min} {T('min')}</span>{a.audio ? <span className="ia-mark" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade">✦</span> : null}</p>
+          <p className="card-meta"><span className="pill">{pill}</span><span className="time"><Icon name="clock" />{a.min} {T('min')}</span>{a.audio ? <span className="ia-mark" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade"><svg className="a11y-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5c2.7.8 5.3 1.2 8 1.2s5.3-.4 8-1.2l-.7 2c-2 .6-4 .9-5.8 1v3l2.3 6.5h-2.4L12 16.5 10.6 21H8.2l2.3-6.5v-3c-1.8-.1-3.8-.4-5.8-1z"/></svg></span> : null}</p>
           <h3><Link prefetch href={articleHref(a)}>{a.title}</Link></h3>
           {a.synopsis ? <p>{a.synopsis}</p> : null}
           <div className="card-foot"><ByMini a={a} /><span className="card-go" aria-hidden="true">{T('i-go')}<Icon name="arrow" /></span></div>
