@@ -5,6 +5,7 @@ import { Byline, Icon, fmtDate, articleHref, titleSize } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
 import { ListenButton } from '@/components/Player';
+import { ShareButton } from '@/components/Share';
 import { toTrack } from '@/lib/track';
 import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
 import { getT } from '@/lib/texts';
@@ -65,9 +66,11 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             <span className="r-type"><i aria-hidden="true" />{a.type}</span>
             <h1 tabIndex={-1} data-size={titleSize(a.title)}>{a.title}</h1>
             <p className="lede">{a.synopsis}</p>
+            <div className="r-credit">
+              <Byline a={a} T={T} />
+              <p className="r-meta"><span><Icon name="calendar" />{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span><Icon name="clock" />{a.min} {T('minread')}</span></p>
+            </div>
             {a.audio ? <ListenButton track={toTrack(a, theme?.name || '', color)} /> : null}
-            <Byline a={a} T={T} />
-            <p className="r-meta"><span><Icon name="calendar" />{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span><Icon name="clock" />{a.min} {T('minread')}</span></p>
           </div>
         <figure className="r-cover" data-cut={a.cut} style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt={a.title} /><div className="r-light" aria-hidden="true" /></figure>
         </div>
@@ -92,6 +95,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             {showTail && mode !== 'gate' ? <SubBox L={L} ctx={ctx} /> : null}
             {showTail ? (
               <div className="r-end">
+                <ShareButton title={a.title} href={articleHref(a)} cover={a.coverUrl} focus={a.coverFocus} className="share-open"><svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5m-4 4 4-4 4 4M5 12v8h14v-8" /></svg>Compartilhar este artigo</ShareButton>
                 {suggestion ? <><p className="label">{previous ? T('next') : T('i-recent')}</p><Link className="next-card" href={articleHref(suggestion)}>{suggestion.coverUrl ? <img src={suggestion.coverUrl} alt="" loading="lazy" style={{ objectPosition: suggestion.coverFocus }} /> : null}<span><em className="next-meta">{suggestionTheme ? `${suggestionTheme} · ` : ''}{suggestion.min} {T('min')}</em><strong>{suggestion.title}</strong>{suggestion.synopsis ? <small>{suggestion.synopsis}</small> : null}</span><Icon name="arrow" /></Link></> : null}
                 <div className="r-links"><Link className="back" href={`/${a.theme}`}><Icon name="left" />{T('backto')} {theme?.name}</Link><Link className="back" href="/"><Icon name="left" />{T('backhome')}</Link></div>
               </div>

@@ -6,7 +6,7 @@ import type { Track } from './track';
 
 type State = { track: Track | null; playing: boolean; loading: boolean; error: boolean; time: number; dur: number; rate: number; open: boolean };
 const initial: State = { track: null, playing: false, loading: false, error: false, time: 0, dur: 0, rate: 1, open: false };
-export const RATES = [1, 1.25, 1.5, 2, 0.8];
+export const RATES = [0.8, 1, 1.25, 1.5, 2];
 
 let state = initial;
 const subs = new Set<() => void>();
@@ -98,8 +98,7 @@ export function seek(to: number) {
   set({ time: t });
 }
 export function skip(d: number) { seek(state.time + d); }
-export function nextRate() {
-  const rate = RATES[(RATES.indexOf(state.rate) + 1) % RATES.length];
+export function setRate(rate: number) {
   const a = audio(); a.defaultPlaybackRate = a.playbackRate = rate;
   set({ rate });
 }
