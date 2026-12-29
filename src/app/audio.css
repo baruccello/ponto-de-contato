@@ -103,3 +103,12 @@ html[data-theme=dark] .ep-list .round-play.on{background:#f5f3ef;border-color:#f
 .ep-feed a{text-decoration:underline}
 
 .listen-kind{display:block;font:500 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;opacity:.62;margin-top:2px}
+
+.ia-mark{font-style:normal;margin-left:7px;opacity:.75}
+.listen-kind .ia-mark{margin:0 2px 0 0}
+.player-cover{--cx:10%!important;--cy:18%!important}
+.player-syn{margin:0 0 8px;font:italic 400 17px/1.35 var(--serif);opacity:.88}
+.seek-track{height:60px}
+body:has(dialog.player[open]) .dock{display:none}
+.ep-cover{max-height:420px}
+.listen:has(.listen-ico){transition:background .2s,color .2s}

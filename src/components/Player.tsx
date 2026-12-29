@@ -152,18 +152,18 @@ export function AudioDock() {
         <div className="player-in">
           <div className="player-top">
             <button type="button" onClick={() => openPlayer(false)} aria-label="Minimizar o player"><Ico n="down" size={24} /></button>
-            <span>{copied ? 'Link copiado' : 'Artigo narrado'}</span>
+            <span>{copied ? 'Link copiado' : <>{t.episode ? 'Episódio' : 'Artigo narrado'}{t.episode ? null : <i className="ia-mark" title="Narração por IA" aria-label="Narração por IA">✦</i>}</>}</span>
             <button type="button" onClick={share} aria-label="Compartilhar"><Ico n="share" size={22} /></button>
           </div>
           {t.cover ? <img className="player-cover cut-img" data-cut={t.cut} src={t.cover} alt="" style={{ objectPosition: t.focus }} /> : null}
           <p className="player-title">{t.title}</p>
-          <p className="player-theme">{t.theme} · Ponto de Contato</p>
-          <Seek track={t} bars={44} />
+          {t.synopsis ? <p className="player-syn">{t.synopsis}</p> : null}<p className="player-theme">{t.theme} · Ponto de Contato</p>
+          <Seek track={t} bars={56} />
           <div className="player-controls">
             <button type="button" className="pill-btn" onClick={nextRate} aria-label={`Velocidade ${String(p.rate).replace('.', ',')}. Tocar para mudar`}>{String(p.rate).replace('.', ',')}x</button>
             <button type="button" className="jump" onClick={() => skip(-15)} aria-label="Voltar 15 segundos"><Ico n="back" size={38} /><b>15</b></button>
             <RoundPlay track={t} className="big" />
-            <button type="button" className="jump" onClick={() => skip(30)} aria-label="Avançar 30 segundos"><Ico n="fwd" size={38} /><b>30</b></button>
+            <button type="button" className="jump" onClick={() => skip(15)} aria-label="Avançar 15 segundos"><Ico n="fwd" size={38} /><b>15</b></button>
             <Link className="pill-btn" href={t.href} onClick={() => openPlayer(false)}>Ler</Link>
           </div>
         </div>
