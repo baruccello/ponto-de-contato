@@ -21,15 +21,17 @@ export default async function About() {
             <p className="about-hero-lede">Newsletter e comunidade de ensaios sobre filosofia, teologia, música, cinema e cultura, para discutir assuntos profundos sem medo do questionamento.</p>
           </div>
           <div className="about-cards" aria-label="Equipe editorial">
+            <figure className="about-card">
+              <div className="about-card-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /></div>
+              <figcaption><strong>Editor</strong><span>equipe editorial</span></figcaption>
+            </figure>
             <figure className="about-card about-card-main">
               <img src="/brand/baruc.jpg" alt="Baruc Silva" />
               <figcaption><strong>Baruc Silva</strong><span>nosso fundador</span></figcaption>
             </figure>
             <figure className="about-card">
-              {about.team
-                ? <img src={about.team} alt="Equipe editorial do Ponto de Contato" />
-                : <div className="about-card-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /></div>}
-              <figcaption><strong>Equipe editorial</strong><span>quem escreve com ele</span></figcaption>
+              <div className="about-card-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /></div>
+              <figcaption><strong>Editor</strong><span>equipe editorial</span></figcaption>
             </figure>
           </div>
         </div>

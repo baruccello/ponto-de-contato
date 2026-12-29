@@ -616,7 +616,7 @@ html.theme-anim body,html.theme-anim header,html.theme-anim #site-footer,html.th
 .about-hero h1{font:500 clamp(38px,4.4vw,62px)/1.08 var(--serif);letter-spacing:-.015em;margin:0 0 20px;max-width:15ch}
 .about-hero-lede{font:500 clamp(17px,1.5vw,20px)/1.55 var(--sans);opacity:.88;max-width:42ch;margin:0}
 .about-cards{display:flex;gap:18px;justify-content:center;align-items:flex-start}
-.about-card{margin:0;width:min(220px,42%);background:#fff;color:#111;border-radius:18px;padding:10px 10px 16px;box-shadow:0 18px 44px rgb(0 0 0/.35);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.about-card{margin:0;width:min(190px,31%);background:#fff;color:#111;border-radius:18px;padding:10px 10px 16px;box-shadow:0 18px 44px rgb(0 0 0/.35);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .about-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 28px 56px rgb(0 0 0/.42)}
 .about-card-main{margin-top:44px}
 .about-card>img,.about-card-slot{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;filter:grayscale(1)}
