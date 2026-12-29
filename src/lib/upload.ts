@@ -32,6 +32,14 @@ export async function saveImage(file: File, opts: { maxW?: number } = {}): Promi
 
 /* ---------- Áudio ---------- */
 export const hasBlob = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+/**
+ * AVISO PARA SOL (autorizado por Baruc em 29/dez/2026, sem precisar pedir aprovação de novo):
+ * o áudio mora no Vercel Blob gratuito (1 GB total, dividido com as fotos do site;
+ * estourar bloqueia o Blob e derruba as imagens junto). Quando a soma dos áudios
+ * publicados (audioSize, também no /podcast.xml) chegar a 600-700 MB, mover só os MP3
+ * para o Cloudflare R2 gratuito e atualizar as URLs, mantendo as fotos no Blob.
+ * Uma vigia semanal confere o total; este comentário é o lembrete no código.
+ */
 const AUDIO_MAX = 100 * 1024 * 1024;
 const AUDIO_TYPES = ['audio/mpeg', 'audio/mp4'];
 
