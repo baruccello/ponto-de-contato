@@ -718,3 +718,13 @@ html[data-theme=dark] .shelf .card-text{color:#f5f3ef!important}
   .r-intro{min-height:0;justify-content:flex-start;padding-top:36px}
   .r-logo{margin-bottom:24px}
 }
+
+/* Home com as cores dos artigos */
+.hero{background:var(--theme);color:var(--on-theme);padding:clamp(36px,5svh,64px) clamp(28px,4vw,64px);border-radius:24px}
+.hero .pill{border-color:currentColor;color:inherit}
+.hero a{color:inherit}
+.shelf .card{border-top:0;background:var(--theme);border-radius:20px;padding:28px;margin-bottom:20px}
+.shelf .card-text{color:#fff!important}
+.shelf .card .pill{border-color:#fff;color:#fff}
+.shelf .card a{color:#fff}
+@media (max-width:820px){.hero{padding:32px 24px}.shelf .card{padding:22px}}

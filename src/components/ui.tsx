@@ -52,7 +52,7 @@ export const articleHref = (a: { slug: string }) => `/artigo/${a.slug}`;
 
 export function Card({ a, pill, T }: { a: Article; pill: string; T: T }) {
   return (
-    <article className="card">
+    <article className="card" style={{ ['--theme' as any]: a.color }}>
       <div className="card-body">
         <Link prefetch className="card-link" href={articleHref(a)} aria-label={a.title} />
         <img src={a.coverUrl} alt="" width={640} height={760} loading="lazy" draggable={false} style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} />
