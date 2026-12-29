@@ -19,13 +19,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
   const subscriber = preview || validSubToken(ck.get(SUB_COOKIE)?.value);
   const crawler = isCrawler(hd.get('user-agent'));
   const full = renderBody(a.bodyHtml, a.notes);
-  // Foto mencionada no texto ("na foto abaixo...") entra no corpo, após o parágrafo.
-  if (a.coverUrl && /foto abaixo/i.test(full.html) && !full.html.includes('body-photo')) {
-    const cap = /Murray/i.test(full.html) ? 'Padre Robert Murray' : a.title;
-    full.html = full.html.replace(/(<p[^>]*>[^<]*foto abaixo[\s\S]*?<\/p>)/i,
-      `$1<figure class="body-photo"><img src="${a.coverUrl}" alt="${cap}" loading="lazy" /><figcaption>${cap}</figcaption></figure>`);
-  }
-
+  full.html = full.html.replace(/na foto abaixo/gi, 'na foto acima');
   const total = wordsIn(a.bodyHtml);
   let mode: 'gate' | 'mid' | 'end' = (a.gate === 'sempre' || (a.gate !== 'nunca' && total >= cfg.long)) ? 'gate' : total < cfg.short ? 'end' : 'mid';
   const blocked = mode === 'gate' && !subscriber && !crawler;
