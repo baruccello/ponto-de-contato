@@ -739,3 +739,8 @@ html[data-theme=dark] .shelf .card-text{color:#f5f3ef!important}
   .r-hero{grid-template-columns:1fr}
   .r-cover{min-height:0;aspect-ratio:16/10;order:2}
 }
+
+/* Destaque da home de ponta a ponta */
+.hero{margin-inline:calc(50% - 50vw);border-radius:0;padding-inline:max(clamp(28px,4vw,64px),calc(50vw - 660px))}
+.shelf .card{margin-inline:calc(50% - 50vw);border-radius:0;padding-inline:max(28px,calc(50vw - 660px))}
+@media (max-width:820px){.hero,.shelf .card{padding-inline:24px}}
