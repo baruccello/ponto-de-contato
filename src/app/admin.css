@@ -360,3 +360,11 @@
 .admin .e-cut{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--gray,#d8d5cd);border-radius:8px;background:none;color:inherit;font:500 12px/1.3 var(--sans);text-align:left;cursor:pointer}
 .admin .e-cut.on{border-color:#285d5c;box-shadow:inset 0 0 0 1px #285d5c}
 .admin .e-cut i{display:grid;place-items:center;flex:none;width:28px;height:22px;background:#285d5c;color:#fff;font-style:normal;font-size:12px}
+
+/* Revisar texto */
+.e-rev-sum{margin:0 0 18px;font:400 15px/1.5 var(--sans)}
+.e-rev{margin:0;padding:0;list-style:none;max-height:44svh;overflow:auto;border-top:1px solid var(--gray)}
+.e-rev li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--gray)}
+.e-rev strong{display:block;font:500 14px/1.4 var(--sans)}
+.e-rev span{display:block;margin-top:3px;font:400 14px/1.45 var(--serif);color:#4a4742}
+.e-rev .p-act{flex:none}

@@ -1,3 +1,4 @@
+import { cleanPaste, curly, fixElement, fixText, reviewElement } from './texto.js';
 /* Admin do Ponto de Contato. Portado do protótipo aprovado: mesma tela e mesmo comportamento,
    com os dados vindo da API (/api/admin/*) e do login (/api/auth/*). */
 export function mountAdmin(env0) {
@@ -509,7 +510,7 @@ export function mountAdmin(env0) {
         <div class="e-field"><span class="e-tag">Título</span><label class="sr" for="e-title">Título</label><textarea id="e-title" rows="1" placeholder="Título do artigo" data-ef="title">${esc(E.title)}</textarea>
         </div><div class="e-field"><span class="e-tag">Subtítulo</span><label class="sr" for="e-sub">Subtítulo</label><textarea id="e-sub" rows="1" placeholder="Subtítulo (opcional)" maxlength="180" data-ef="synopsis">${esc(E.synopsis)}</textarea>
         </div><div class="e-field"><span class="e-tag">Corpo</span><div class="prose empty" id="e-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo" spellcheck="true">${E.html || '<p><br></p>'}</div>
-        </div><p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button><button type="button" class="p-act" data-e="footnote">+ Nota de rodapé</button></p>
+        </div><p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button><button type="button" class="p-act" data-e="footnote">+ Nota de rodapé</button><button type="button" class="p-act" data-e="review">Revisar texto</button></p>
       </div></main>
       <aside class="e-side" id="e-side" aria-label="Campos do artigo">${sideHtml()}</aside></div>
       <div id="e-host"></div></div>`;
@@ -604,6 +605,25 @@ export function mountAdmin(env0) {
       const bq = `<blockquote><p>${esc(t)}</p><cite>${esc(s)}</cite></blockquote>`;
       if (blk && sel && blk.tagName === 'P' && blk.textContent.trim() === sel) { blk.outerHTML = bq; } else insertBlock(bq);
       normalizeBody(bodyEl()); touch(); return null;
+    });
+  }
+  /** Aspas e traços se corrigem com um clique; o resto vira uma lista para quem escreve decidir. */
+  function reviewModal() {
+    const trial = bodyEl().cloneNode(true), n = fixElement(trial), list = reviewElement(bodyEl());
+    const m = eModal('Revisar texto', `<p class="e-rev-sum">${n ? `${n} ${n === 1 ? 'sinal' : 'sinais'} para corrigir: aspas retas ou hífen no lugar de traço.` : 'Aspas e traços estão certos.'}</p>
+      ${list.length ? `<p class="a-lab">Para você decidir</p><ul class="e-rev">${list.map((x, i) => `<li><div><strong>${esc(x.title)}</strong><span>${esc(x.text)}</span></div>${x.el ? `<button type="button" class="p-act" data-rev="${i}">Ver no texto</button>` : ''}</li>`).join('')}</ul>` : '<p class="a-hint">Nada mais para rever.</p>'}`,
+      n ? 'Corrigir aspas e traços' : 'Fechar', () => {
+        if (!n) return null;
+        snapshot('Antes da revisão'); fixElement(bodyEl());
+        [['title', '#e-title'], ['synopsis', '#e-sub']].forEach(([k, id]) => { const v = fixText(E[k] || ''); if (v !== E[k]) { E[k] = v; $(id).value = v; const side = k === 'synopsis' && $('#e-syn'); if (side) side.value = v; } });
+        Object.keys(E.notes).forEach(k => { const d = document.createElement('div'); d.innerHTML = E.notes[k]; fixElement(d); E.notes[k] = d.innerHTML; });
+        E.refs = E.refs.map(x => { const d = document.createElement('div'); d.innerHTML = x; fixElement(d); return d.innerHTML; });
+        normalizeBody(bodyEl()); syncNotes(); paintNotes(); touch(); return null;
+      });
+    m.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-rev]'); if (!b) return;
+      const el = list[+b.dataset.rev].el; m.remove(); el.scrollIntoView({ block: 'center' });
+      const g = getSelection(), q = document.createRange(); q.selectNodeContents(el); g.removeAllRanges(); g.addRange(q);
     });
   }
   function noteModal() {
@@ -772,6 +792,7 @@ export function mountAdmin(env0) {
     else if (k === 'addtheme') { const inp = $('#e-newtheme'); const n = (inp.value || '').trim(); if (!n) { inp.focus(); return; } aapi('themes', { method: 'POST', json: { name: n, color: $('#e-newtheme-color').value } }).then(r => { THEMES[r.theme.slug] = { name: r.theme.name }; TCOL[r.theme.slug] = r.theme.color; E.slug = r.theme.slug; if (!E.colorTouched) E.color = r.theme.color; paintEditor(); $('#e-app').classList.add('fields'); }).catch(() => inp.focus()); }
     else if (k === 'img') { keepRange(); imageModal(null); }
     else if (k === 'quoteblock') quoteModal(false);
+    else if (k === 'review') reviewModal();
     else if (k === 'footnote') { keepRange(); noteModal(); }
     else if (k === 'preview') openPreview();
     else if (k === 'closeprev') { b.closest('.e-prev').remove(); }
@@ -845,7 +866,22 @@ export function mountAdmin(env0) {
       }).catch(er => { if (st) st.textContent = er.message; });
     }
   });
-  adminEl.addEventListener('paste', ev => { if (ev.target.closest && ev.target.closest('#e-body')) { ev.preventDefault(); document.execCommand('insertText', false, ev.clipboardData.getData('text/plain')); } });
+  // colar mantém itálico, negrito, títulos, listas, citações e links; o resto da formatação sai
+  adminEl.addEventListener('paste', ev => {
+    if (!ev.target.closest || !ev.target.closest('#e-body')) return;
+    ev.preventDefault();
+    const html = ev.clipboardData.getData('text/html'), clean = html ? cleanPaste(html) : '';
+    if (clean) document.execCommand('insertHTML', false, clean); else document.execCommand('insertText', false, ev.clipboardData.getData('text/plain'));
+    bodyEl().querySelectorAll('span[style],font').forEach(n => n.replaceWith(...n.childNodes));
+    normalizeBody(bodyEl()); syncNotes(); touch();
+  });
+  // aspas curvas enquanto se escreve
+  adminEl.addEventListener('beforeinput', ev => {
+    if (ev.inputType !== 'insertText' || (ev.data !== '"' && ev.data !== "'") || !ev.target.closest || !ev.target.closest('#e-body')) return;
+    const g = getSelection(), b = topBlock(); if (!g.rangeCount || !b) return;
+    const at = g.getRangeAt(0), before = document.createRange(); before.selectNodeContents(b); before.setEnd(at.startContainer, at.startOffset);
+    ev.preventDefault(); document.execCommand('insertText', false, curly(ev.data, before.toString().slice(-1)));
+  });
   adminEl.addEventListener('keydown', ev => {
     if (A.step !== 'painel' || P.page !== 'editor') return;
     if (ev.key === 'Escape') { const m = adminEl.querySelector('.e-modal:last-of-type'); const pv = adminEl.querySelector('.e-prev'); if (m) m.remove(); else if (pv) { pv.remove(); } return; }

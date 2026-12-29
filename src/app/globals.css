@@ -8,6 +8,10 @@
 @font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/newsreader-latin-opsz-normal.woff2) format("woff2")}
 @font-face{font-family:"Newsreader";font-style:italic;font-weight:200 800;font-display:swap;src:url(/fonts/newsreader-latin-opsz-italic.woff2) format("woff2")}
 
+/* hebraico com serifa: entra sozinho dentro da Newsreader, só para esses caracteres */
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/noto-serif-hebrew-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-200F,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Newsreader";font-style:italic;font-weight:200 800;font-display:swap;src:url(/fonts/noto-serif-hebrew-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-200F,U+20AA,U+25CC,U+FB1D-FB4F}
+
 /* ---------- Tokens ---------- */
 :root{
   --black:#111111; --white:#ffffff; --header-rgb:255 255 255; --off-white:#f5f3ef; --gray:#d9d9d9;
@@ -841,3 +845,17 @@ html[data-theme=dark] .sb-label::before{background:#7fc8bc}
 [data-cut="bl"]{--cut:polygon(0 0,100% 0,100% 100%,var(--cx) 100%,0 calc(100% - var(--cy)))}
 [data-cut="br"]{--cut:polygon(0 0,100% 0,100% calc(100% - var(--cy)),calc(100% - var(--cx)) 100%,0 100%)}
 .hero-media[data-cut],.shelf .card[data-cut] img,.r-cover[data-cut] img,.cut-img[data-cut]{clip-path:var(--cut)}
+
+
+/* ===== Leitura: abertura mais baixa, emenda e celular ===== */
+.r-body{margin-top:0}
+@media (min-width:821px){
+  .reader h1{font-size:clamp(52px,min(6.8vw,13svh),100px)}
+  .reader h1[data-size=medio]{font-size:clamp(46px,min(4.9vw,9.4svh),74px)}
+  .reader h1[data-size=longo]{font-size:clamp(40px,min(4vw,7.8svh),60px)}
+}
+@media (max-width:600px){
+  .prose{font-size:19px;line-height:1.62}
+  .prose .opening{font-size:1.2em}
+  .prose blockquote{margin:28px 0;padding-left:18px;font-size:20px}
+}
