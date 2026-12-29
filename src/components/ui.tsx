@@ -50,9 +50,9 @@ export function ByMini({ a }: { a: Article }) {
 
 export const articleHref = (a: { slug: string }) => `/artigo/${a.slug}`;
 
-export function Card({ a, pill, T }: { a: Article; pill: string; T: T }) {
+export function Card({ a, pill, T, color }: { a: Article; pill: string; T: T; color?: string }) {
   return (
-    <article className="card" style={{ ['--theme' as any]: a.color }}>
+    <article className="card" style={{ ['--theme' as any]: color || a.color }}>
       <div className="card-body">
         <Link prefetch className="card-link" href={articleHref(a)} aria-label={a.title} />
         <img src={a.coverUrl} alt="" width={640} height={760} loading="lazy" draggable={false} style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} />
