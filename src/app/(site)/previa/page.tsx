@@ -5,6 +5,7 @@ import { currentUser } from '@/lib/session';
 import { getSetting, getThemes, type Article } from '@/lib/content';
 import { sanitizeBody, sanitizeInline, readMin } from '@/lib/html';
 import { hexOk } from '@/lib/colors';
+import { isCut } from '@/lib/media';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Visualização', robots: { index: false, follow: false } };
@@ -25,7 +26,8 @@ export default async function Preview() {
     bodyHtml: html, notes, refs: (Array.isArray(b.refs) ? b.refs : []).map((r: any) => sanitizeInline(String(r))), coverUrl: /^(https:\/\/|\/)/.test(b.cover || '') ? b.cover : '',
     coverFocus: Array.isArray(b.focus) ? `${+b.focus[0] || 50}% ${+b.focus[1] || 45}%` : '50% 45%', color: hexOk(b.color) ? b.color : theme.color, palette: [],
     authors: (Array.isArray(b.authors) ? b.authors : []).slice(0, 8), access: 'publico', gate: ['auto', 'sempre', 'nunca'].includes(b.gate) ? b.gate : 'auto', status: 'rascunho',
-    publishedAt: new Date(), updatedAt: new Date(), min: readMin(html)
+    publishedAt: new Date(), updatedAt: new Date(), min: readMin(html),
+    cut: isCut(b.cut) ? b.cut : 'tl', audio: /^(https:\/\/|\/)/.test(b.audio || '') ? b.audio : '', audioDur: Math.max(0, +b.audioDur || 0), audioSize: 0
   };
   return <ArticleView a={a} preview />;
 }

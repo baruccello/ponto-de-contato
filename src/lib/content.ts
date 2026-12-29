@@ -1,40 +1,60 @@
 import { cache } from 'react';
 import { q, one } from './db';
 import { readMin } from './html';
+import { CUTS, type Cut, type Media } from './media';
 
 export type Author = { name: string; role: 'autor' | 'original' | 'tradutor'; bio?: string; photo?: string; credit?: string; link?: string; member?: string };
 export type Theme = { slug: string; name: string; color: string; position: number };
 export type Article = {
   id: string; slug: string; theme: string; type: string; title: string; synopsis: string; bodyHtml: string;
   notes: Record<string, string>; refs: string[]; coverUrl: string; coverFocus: string; color: string; palette: string[];
-  authors: Author[]; bgUrl?: string; access: string; gate: 'auto' | 'sempre' | 'nunca'; status: string; publishedAt: Date | null; updatedAt: Date; min: number;
+  authors: Author[]; bgUrl?: string; cut: Cut; audio: string; audioDur: number; audioSize: number; access: string; gate: 'auto' | 'sempre' | 'nunca'; status: string; publishedAt: Date | null; updatedAt: Date; min: number;
 };
 
 const map = (r: any): Article => ({
   id: r.id, slug: r.slug, theme: r.theme, type: r.type, title: r.title, synopsis: r.synopsis, bodyHtml: r.body_html,
   notes: r.notes || {}, refs: r.refs || [], coverUrl: r.cover_url, coverFocus: r.cover_focus, color: r.color, palette: r.palette || [],
   authors: r.authors || [], access: r.access, gate: r.gate, status: r.status, publishedAt: r.published_at, updatedAt: r.updated_at,
-  min: readMin(r.body_html)
+  min: readMin(r.body_html), cut: 'tl', audio: '', audioDur: 0, audioSize: 0
 });
+
+/** Áudio e corte da foto de cada artigo. Ficam em app_setting para não exigir mudança no banco. */
+const getMedia = cache(async (): Promise<Map<string, Media>> =>
+  new Map((await q(`select key, value from app_setting where key like 'media:%'`)).map((r: any) => [String(r.key).slice(6), r.value as Media])));
 
 export const getThemes = cache(async (): Promise<Theme[]> =>
   (await q('select slug,name,color,position from app_theme order by position')).map(r => ({ slug: r.slug, name: r.name, color: r.slug==='filosofia' && r.color?.toLowerCase()==='#777d61' ? '#5c6248' : r.color, position: r.position })));
 
 export const getTypes = cache(async (): Promise<string[]> => (await q('select name from app_type order by position, name')).map(r => r.name));
 
-export const listPublished = cache(async (theme?: string): Promise<Article[]> => {
-  const rows = theme
-    ? await q(`select * from app_article where status='publicado' and theme=$1 and (published_at is null or published_at <= now()) order by published_at desc nulls last`, [theme])
-    : await q(`select * from app_article where status='publicado' and (published_at is null or published_at <= now()) order by published_at desc nulls last`);
-  return rows.map(map);
+/** Todos os publicados, do mais novo ao mais antigo, já com áudio e corte. */
+const listAll = cache(async (): Promise<Article[]> => {
+  const [rows, media] = await Promise.all([
+    q(`select * from app_article where status='publicado' and (published_at is null or published_at <= now()) order by published_at desc nulls last`),
+    getMedia()
+  ]);
+  return rows.map((r: any, i: number) => {
+    const a = map(r), m = media.get(a.id);
+    // sem escolha no admin, os cortes se revezam na ordem de publicação:
+    // artigos vizinhos ficam diferentes e um artigo novo não muda o corte dos antigos
+    a.cut = m?.cut || CUTS[(rows.length - 1 - i) % CUTS.length];
+    a.audio = m?.audio || ''; a.audioDur = m?.dur || 0; a.audioSize = m?.size || 0;
+    return a;
+  });
 });
 
+export const listPublished = cache(async (theme?: string): Promise<Article[]> => {
+  const all = await listAll();
+  return theme ? all.filter(a => a.theme === theme) : all;
+});
+
+/** Artigos com narração, do mais novo ao mais antigo. */
+export const listAudio = cache(async (): Promise<Article[]> => (await listAll()).filter(a => a.audio));
+
 export const getPublishedBySlug = cache(async (slug: string): Promise<Article | null> => {
-  const r = await one(`select * from app_article where slug=$1 and status='publicado' and (published_at is null or published_at <= now())`, [slug]);
-  if (!r) return null;
-  const a = map(r);
-  a.bgUrl = (await getSetting<{ url: string }>('bg:' + r.id, { url: '' })).url || '';
-  return a;
+  const found = (await listAll()).find(a => a.slug === slug);
+  if (!found) return null;
+  return { ...found, bgUrl: (await getSetting<{ url: string }>('bg:' + found.id, { url: '' })).url || '' };
 });
 
 export const getArticleAny = async (id: string): Promise<Article | null> => {

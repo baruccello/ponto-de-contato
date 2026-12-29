@@ -11,7 +11,7 @@ export function mountAdmin(env0) {
 
   const THEMES = {}, TCOL = {}, TYPES = [], TXV = {}, ABOUT = { team: '' };
   const SUBCFG = { short: 200, long: 800, cut: 35, waReq: false };
-  let CONTACT = '';
+  let CONTACT = '', AUDIO_DIRECT = false;
   const WPM = 200;
   const fold = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
   const wordsIn = html => (String(html).replace(/<figure[\s\S]*?<\/figure>/gi, ' ').replace(/<[^>]+>/g, ' ').match(/\S+/g) || []).length;
@@ -61,6 +61,29 @@ export function mountAdmin(env0) {
     const form = new FormData(); form.append('file', small); if (kind) form.append('kind', kind);
     return (await aapi('upload', { method: 'POST', form })).url;
   };
+  /* ----- narração ----- */
+  const CUT_NAMES = [['', 'Automático'], ['tl', 'Em cima, à esquerda'], ['tr', 'Em cima, à direita'], ['bl', 'Embaixo, à esquerda'], ['br', 'Embaixo, à direita']];
+  const CUT_ICON = { '': 'none', tl: 'polygon(30% 0,100% 0,100% 100%,0 100%,0 42%)', tr: 'polygon(0 0,70% 0,100% 42%,100% 100%,0 100%)', bl: 'polygon(0 0,100% 0,100% 100%,30% 100%,0 58%)', br: 'polygon(0 0,100% 0,100% 58%,70% 100%,0 100%)' };
+  const audioSeconds = file => new Promise(res => {
+    const a = new Audio(), u = URL.createObjectURL(file), end = v => { URL.revokeObjectURL(u); res(v); };
+    a.preload = 'metadata'; a.onloadedmetadata = () => end(isFinite(a.duration) ? Math.round(a.duration) : 0); a.onerror = () => end(0); a.src = u;
+  });
+  async function uploadAudio(file, onProgress) {
+    const ext = /\.mp3$/i.test(file.name) ? 'mp3' : /\.m4a$/i.test(file.name) ? 'm4a' : '';
+    if (!ext) throw new Error('Envie um arquivo MP3 ou M4A.');
+    if (file.size > 100 * 1024 * 1024) throw new Error('O áudio passa de 100 MB. Exporte em MP3 com uma taxa menor (192 ou 128 kbps).');
+    // o MP3 não passa de 320 kbps; o M4A pode passar (sem perdas), então é conferido pela duração
+    if (ext === 'm4a') {
+      const secs = await audioSeconds(file);
+      if (!secs) throw new Error('Este navegador não consegue tocar o arquivo, e muitos leitores também não conseguiriam. Exporte em MP3.');
+      if (secs > 30 && file.size * 8 / secs > 340000) throw new Error('O áudio está acima de 320 kbps. Exporte em MP3 de até 320 kbps.');
+    }
+    if (!AUDIO_DIRECT) { const form = new FormData(); form.append('file', file); return (await aapi('audio', { method: 'POST', form })).url; }
+    const { uploadPresigned } = await import('@vercel/blob/client');
+    const id = [...crypto.getRandomValues(new Uint8Array(8))].map(n => n.toString(16).padStart(2, '0')).join('');
+    const blob = await uploadPresigned(`pdc/audio/${id}.${ext}`, file, { access: 'public', handleUploadUrl: '/api/admin/audio', contentType: ext === 'mp3' ? 'audio/mpeg' : 'audio/mp4', onUploadProgress: p => onProgress(Math.round(p.percentage)) });
+    return blob.url;
+  }
   function applyBoot(d) {
     A.user = { id: d.user.id, name: d.user.name, role: d.user.role };
     A.email = d.user.email; A.bio = d.user.bio || ''; A.photo = d.user.photo || ''; A.photoCredit = d.user.photoCredit || '';
@@ -69,7 +92,7 @@ export function mountAdmin(env0) {
     TYPES.length = 0; TYPES.push(...d.types);
     TX.length = 0; TX.push(...d.defs.map(x => ({ k: x.id, g: x.g, l: x.l, def: x.def, m: x.m })));
     Object.keys(TXV).forEach(k => delete TXV[k]); Object.assign(TXV, d.values);
-    Object.assign(SUBCFG, d.sub); CONTACT = d.contact || ''; ABOUT.team = (d.about && d.about.team) || '';
+    Object.assign(SUBCFG, d.sub); CONTACT = d.contact || ''; ABOUT.team = (d.about && d.about.team) || ''; AUDIO_DIRECT = !!d.audioDirect;
     env.defsAll = d.defs;
   }
 
@@ -358,12 +381,12 @@ export function mountAdmin(env0) {
 
   const cleanClone = o => JSON.parse(JSON.stringify(o));
   function newDraft() {
-    return { id: null, isNew: true, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', bg: '', focus: [50, 45], color: '', palette: [],
+    return { id: null, isNew: true, cut: '', audio: '', audioDur: 0, audioSize: 0, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', bg: '', focus: [50, 45], color: '', palette: [],
       authors: [{ name: A.user.name, role: 'autor', bio: A.bio || '', photo: A.photo || '', credit: A.photoCredit || '', member: A.user.id }], date: '', access: 'publico', gate: 'auto', html: '', notes: {}, refs: [], versions: [], saved: '', status: 'rascunho' };
   }
   async function loadArticle(id) {
     const { article: a } = await aapi('articles/' + id);
-    return { id: a.id, isNew: false, title: a.title, synopsis: a.synopsis, slug: a.theme, type: a.type, cover: a.cover || '', bg: a.bg || '', focus: a.focus || [50, 45], color: a.color || TCOL[a.theme] || '', colorTouched: !!a.color, palette: a.palette || [],
+    return { id: a.id, isNew: false, cut: a.cut || '', audio: a.audio || '', audioDur: a.audioDur || 0, audioSize: a.audioSize || 0, title: a.title, synopsis: a.synopsis, slug: a.theme, type: a.type, cover: a.cover || '', bg: a.bg || '', focus: a.focus || [50, 45], color: a.color || TCOL[a.theme] || '', colorTouched: !!a.color, palette: a.palette || [],
       authors: cleanClone(a.authors || []), date: a.date || '', access: a.access || 'publico', gate: a.gate || 'auto', html: a.html || '', notes: a.notes || {}, refs: (a.refs || []).slice(), versions: a.versions || [], saved: '', status: a.status };
   }
   const normalizeBody = el => {
@@ -412,6 +435,8 @@ export function mountAdmin(env0) {
     </details>
     <details><summary>Capa</summary><div id="s-cover"></div></details>
     <details><summary><span>Fundo da leitura<span class="e-help" title="Ajuda">?</span></span></summary><div id="s-bg"></div></details>
+    <details><summary>Corte da foto</summary><div id="s-cut"></div></details>
+    <details><summary>Áudio (narração)</summary><div id="s-audio"></div></details>
     <details><summary>Cor do artigo</summary><div id="s-color"></div></details>
     <details><summary>Autoria</summary><div id="s-authors"></div></details>
     <details><summary>Notas e leituras</summary><div id="s-notes"></div></details>
@@ -431,6 +456,18 @@ export function mountAdmin(env0) {
       <div class="e-cover" id="e-cover" role="button" tabindex="0" aria-label="Escolher o ponto de foco da capa" style="background-image:url(${E.cover})"><i style="left:${x}%;top:${y}%"></i></div>
       <div class="e-crops">${crop('2/1', 'Destaque da página principal — arraste', true)}${crop('4/4.45', 'Card na página principal — arraste')}${crop('9/10', 'Abertura do artigo — arraste')}</div>
       <p class="a-hint">A posição vale para o destaque, os cards e a abertura do artigo. O tamanho recomendado da capa é 2160 × 2400px (9:10).</p>` : '<p class="a-hint">Clique no botão verde para enviar a imagem de capa. Tamanho recomendado: 2160 × 2400px (9:10).</p>'}`;
+  };
+  const paintCut = () => {
+    $('#s-cut').innerHTML = `<p class="a-hint">O canto recortado da foto na página inicial e na abertura do artigo. Em "Automático", os quatro se revezam entre os artigos.</p>
+      <div class="e-cuts" role="group" aria-label="Corte da foto">${CUT_NAMES.map(([v, l]) => `<button type="button" class="e-cut${E.cut === v ? ' on' : ''}" data-e="cut" data-c="${v}" aria-pressed="${E.cut === v}"><i style="clip-path:${CUT_ICON[v]}">${v ? '' : 'A'}</i><span>${l}</span></button>`).join('')}</div>`;
+  };
+  const paintAudio = () => {
+    const m = E.audioDur ? `${Math.floor(E.audioDur / 60)}:${String(E.audioDur % 60).padStart(2, '0')}` : '';
+    $('#s-audio').innerHTML = `<p class="a-hint">Opcional. Com um áudio, o artigo ganha o botão "Ouvir este artigo" e entra na página Ouvir depois de publicado. Envie MP3 ou M4A de até 320 kbps e 100 MB (cerca de 43 minutos em 320 kbps). O arquivo é publicado como você enviar, sem perder qualidade.</p>
+      <label class="a-file e-up"><input type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" data-e-file="audio">${E.audio ? 'Trocar áudio' : 'Enviar áudio'}</label>
+      <p class="a-hint" id="e-audio-st" role="status"></p>
+      ${E.audio ? `<audio controls preload="metadata" src="${esc(E.audio)}" style="width:100%"></audio><p class="a-hint">${m ? 'Duração: ' + m : ''}</p><button type="button" class="p-act danger" data-e="rmaudio">Remover áudio</button>` : ''}
+      <div class="a-field" style="margin-top:14px"><label for="e-audio-url">Ou cole o endereço de um MP3 hospedado em outro lugar</label><input id="e-audio-url" type="url" placeholder="https://" value="${esc(/^https:/.test(E.audio) ? E.audio : '')}"></div>`;
   };
   const paintBg = () => {
     $('#s-bg').innerHTML = `<p class="a-hint">Opcional. Imagem-moldura que aparece dos dois lados da folha de leitura. Sem ela, fica a capa atrás do texto.</p>
@@ -477,7 +514,7 @@ export function mountAdmin(env0) {
       <aside class="e-side" id="e-side" aria-label="Campos do artigo">${sideHtml()}</aside></div>
       <div id="e-host"></div></div>`;
     normalizeBody(bodyEl());
-    paintCover(); paintBg(); paintColor(); paintAuthors(); paintMin(); syncNotes.sig = null; syncNotes(); paintNotes(); paintVersions();
+    paintCover(); paintCut(); paintAudio(); paintBg(); paintColor(); paintAuthors(); paintMin(); syncNotes.sig = null; syncNotes(); paintNotes(); paintVersions();
     const t = $('#e-title'); const fit = el => () => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }; fit(t)(); t.addEventListener('input', fit(t)); const sub = $('#e-sub'); fit(sub)(); sub.addEventListener('input', fit(sub));
     (E.title ? bodyEl() : t).focus({ preventScroll: true });
     adminEl.scrollTop = 0;
@@ -676,7 +713,7 @@ export function mountAdmin(env0) {
   function editorPayload(status) {
     const html = cleanHtml(), nids = [...bodyEl().querySelectorAll('.fn')].map(b => b.dataset.nid), notes = {};
     nids.forEach(n => { notes[n] = E.notes[n] || ''; });
-    return { status, title: E.title, synopsis: E.synopsis, theme: E.slug, type: E.type, cover: E.cover, bg: E.bg, focus: E.focus, color: E.color, palette: E.palette, authors: E.authors, date: E.date, gate: E.gate, access: E.access,
+    return { status, title: E.title, synopsis: E.synopsis, theme: E.slug, type: E.type, cover: E.cover, bg: E.bg, cut: E.cut, audio: E.audio, audioDur: E.audioDur, audioSize: E.audioSize, focus: E.focus, color: E.color, palette: E.palette, authors: E.authors, date: E.date, gate: E.gate, access: E.access,
       html, notes, refs: E.refs.filter(r => String(r).replace(/<[^>]+>/g, '').trim()), versions: E.versions };
   }
   const popError = msg => { const old = $('#e-pop'); if (old) old.remove(); $('#e-host').insertAdjacentHTML('beforeend', `<div class="e-pop" id="e-pop" role="alert"><strong>Não foi possível salvar</strong><p>${esc(msg)}</p><button type="button" class="p-act" data-e="closepop">Entendi</button></div>`); };
@@ -730,6 +767,8 @@ export function mountAdmin(env0) {
     else if (k === 'mcancel') b.closest('.e-modal').remove();
     else if (k === 'fields') $('#e-app').classList.toggle('fields');
     else if (k === 'rmbg') { E.bg = ''; paintBg(); touch(); }
+    else if (k === 'cut') { E.cut = b.dataset.c; paintCut(); touch(); }
+    else if (k === 'rmaudio') { E.audio = ''; E.audioDur = 0; E.audioSize = 0; paintAudio(); touch(); }
     else if (k === 'addtheme') { const inp = $('#e-newtheme'); const n = (inp.value || '').trim(); if (!n) { inp.focus(); return; } aapi('themes', { method: 'POST', json: { name: n, color: $('#e-newtheme-color').value } }).then(r => { THEMES[r.theme.slug] = { name: r.theme.name }; TCOL[r.theme.slug] = r.theme.color; E.slug = r.theme.slug; if (!E.colorTouched) E.color = r.theme.color; paintEditor(); $('#e-app').classList.add('fields'); }).catch(() => inp.focus()); }
     else if (k === 'img') { keepRange(); imageModal(null); }
     else if (k === 'quoteblock') quoteModal(false);
@@ -780,6 +819,23 @@ export function mountAdmin(env0) {
     if (t.dataset && t.dataset.eFile === 'bg' && t.files[0]) {
       const st = $('#e-status'); if (st) st.textContent = 'Enviando o fundo…';
       uploadFile(t.files[0]).then(url => { E.bg = url; paintBg(); touch(); }).catch(er => { if (st) st.textContent = er.message; });
+    }
+    if (t.dataset && t.dataset.eFile === 'audio' && t.files[0]) {
+      const file = t.files[0], doc = E, say = text => { const s = $('#e-audio-st'); if (s && E === doc) s.textContent = text; };
+      const lock = on => adminEl.querySelectorAll('.e-top [data-e="draft"], .e-top [data-e="publish"]').forEach(x => { x.disabled = on; });
+      // enquanto envia, salvar e publicar ficam parados, para o artigo não ir sem o áudio
+      lock(true); say('Enviando o áudio…');
+      let sent = false;
+      Promise.all([uploadAudio(file, p => { if (!sent) say(`Enviando o áudio… ${p}%`); }), audioSeconds(file)]).then(([url, secs]) => {
+        sent = true; if (E !== doc) return;
+        E.audio = url; E.audioDur = secs; E.audioSize = file.size; paintAudio(); touch();
+      }).catch(er => say('Não foi possível enviar: ' + er.message)).finally(() => { if (E === doc) lock(false); });
+    }
+    if (t.id === 'e-audio-url') {
+      const url = t.value.trim(), doc = E;
+      if (url && !/^https:\/\//.test(url)) { const s = $('#e-audio-st'); if (s) s.textContent = 'O endereço precisa começar com https://'; return; }
+      E.audio = url; E.audioDur = 0; E.audioSize = 0; paintAudio(); touch();
+      if (url) { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => { if (E === doc && E.audio === url && isFinite(a.duration)) { E.audioDur = Math.round(a.duration); paintAudio(); touch(); } }; a.onerror = () => { const s = $('#e-audio-st'); if (s && E === doc) s.textContent = 'Não consegui abrir este áudio. Confira o endereço.'; }; a.src = url; }
     }
     if (t.dataset && t.dataset.eFile === 'cover' && t.files[0]) {
       const file = t.files[0], local = URL.createObjectURL(file); const st = $('#e-status'); if (st) st.textContent = 'Enviando a capa…';

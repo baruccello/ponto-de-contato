@@ -1,0 +1,103 @@
+/* ===== Narração: botão no artigo, barra fixa, player aberto e página Ouvir ===== */
+.wave{display:flex;align-items:center;justify-content:space-between;gap:2px;height:100%}
+.wave i{display:block;flex:1;max-width:3px;min-width:1.5px;border-radius:2px;background:currentColor;opacity:.45}
+.wave i.done{opacity:1}
+.wave.on i{animation:wave 1s ease-in-out infinite alternate}
+@keyframes wave{from{transform:scaleY(.45)}to{transform:scaleY(1.05)}}
+@media (prefers-reduced-motion:reduce){.wave.on i{animation:none}}
+
+.round-play{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid color-mix(in srgb,var(--theme) 60%,transparent);border-radius:50%;background:none;color:var(--theme)}
+.round-play.on{background:var(--theme);border-color:var(--theme);color:var(--on-theme)}
+.round-play.busy{animation:busy .9s ease-in-out infinite alternate}
+@keyframes busy{to{opacity:.55}}
+html[data-theme=dark] .ep-list .round-play:not(.on){color:#f5f3ef;border-color:rgb(245 243 239/.45)}
+.round-play.big{width:64px;height:64px;border:0;background:#fff;color:#14201c}
+.round-play.big svg{width:24px;height:24px}
+
+.listen{display:flex;align-items:center;gap:14px;width:min(100%,420px);margin:0 0 26px;padding:8px 20px 8px 8px;border:0;border-radius:999px;background:#fff;color:#14201c;text-align:left}
+.listen-ico{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--brand,#285d5c);color:#fff}
+.listen-label{flex:1;font:500 15px/1.25 var(--sans)}
+.listen .wave{width:52px;height:24px;flex:none;color:var(--brand,#285d5c)}
+.listen .wave i{opacity:1}
+.listen-min{flex:none;font:500 13px/1 var(--sans)}
+.reader .listen:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.seek{flex:1;min-width:0;width:100%}
+.seek-track{position:relative;height:52px}
+.seek-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seek-track:has(input:focus-visible){outline:2px solid currentColor;outline-offset:4px}
+.seek-time{display:flex;justify-content:space-between;margin:6px 0 0;font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums}
+
+/* barra fixa */
+body.has-audio{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.dock{position:fixed;z-index:8;left:0;right:0;bottom:0;background:#14201c;color:#f5f3ef;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 30px rgb(0 0 0/.18)}
+.dock-bar{height:4px;background:#3a4a45}
+.dock-bar div{height:4px;background:#7fc8bc}
+.dock-in{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto;padding:10px 8px 14px 14px}
+.dock-in img{width:52px;height:52px;flex:none;object-fit:cover;--cx:28%;--cy:42%}
+.dock-title{flex:1;min-width:0;min-height:52px;padding:0;border:0;background:none;color:inherit;text-align:left}
+.dock-title strong{display:block;overflow:hidden;font:500 15px/1.3 var(--sans);white-space:nowrap;text-overflow:ellipsis}
+.dock-title>span{display:flex;align-items:center;gap:9px;margin-top:5px;font:400 13px/1.3 var(--sans);color:#d6d9d4}
+.dock-title .wave{width:20px;height:14px;color:#7fc8bc}
+.dock-title .wave i{opacity:1}
+.dock .round-play{width:48px;height:48px;border:0;background:#fff;color:#14201c}
+.dock-close{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:#f5f3ef}
+
+/* player aberto */
+dialog.player{width:min(440px,100%);max-width:100%;height:min(860px,100%);max-height:100%;padding:0;border:0;background:var(--theme);color:var(--on-theme);overflow:auto}
+.player-in{display:flex;flex-direction:column;min-height:100%;padding:12px 24px calc(28px + env(safe-area-inset-bottom))}
+.player-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.player-top button{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;padding:0;border:0;background:none;color:inherit}
+.player-cover{display:block;width:100%;height:clamp(180px,38svh,340px);margin-top:14px;object-fit:cover;--cx:18%;--cy:34%}
+.player-title{margin:24px 0 8px;font:500 clamp(24px,6.4vw,29px)/1.1 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+.player-theme{margin:0 0 auto;padding-bottom:22px;font:400 15px/1.4 var(--sans)}
+.player-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:22px}
+.pill-btn{display:grid;place-items:center;flex:none;min-width:56px;height:44px;padding:0 10px;border:1px solid color-mix(in srgb,var(--on-theme) 55%,transparent);border-radius:999px;background:none;color:inherit;font:500 14px/1 var(--sans);text-decoration:none}
+.jump{position:relative;display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;background:none;color:inherit}
+.jump b{position:absolute;top:22px;left:0;right:0;font:500 11px/1 var(--sans);text-align:center}
+dialog.player .round-play.big{width:76px;height:76px}
+dialog.player :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* página Ouvir e faixa da página inicial */
+.ep-hero{margin-top:8px;background:var(--theme);color:var(--on-theme)}
+.ep-hero-in{display:flex;flex-wrap:wrap;align-items:center;gap:30px clamp(28px,4vw,68px);padding-block:clamp(32px,5svh,56px)}
+.ep-hero-text{flex:1 1 420px;min-width:0}
+.ep-kicker{margin:0 0 16px;font:500 14px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.ep-hero h2{margin:0 0 16px;font:500 clamp(34px,4.2vw,60px)/1.05 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+.ep-hero h2 a{color:inherit;text-decoration:none}
+.ep-syn{max-width:38ch;margin:0 0 26px;font:italic 450 21px/1.45 var(--serif)}
+.ep-controls{display:flex;align-items:flex-start;gap:20px}
+.ep-cover{display:block;flex:1 1 380px;min-width:0;height:clamp(260px,32vw,440px);object-fit:cover;--cx:18%;--cy:34%}
+.all-page h1.ep-title,.ep-title{margin-bottom:20px}
+.ep-list-wrap{padding-block:36px 64px}
+.ep-list-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px}
+.ep-list-wrap h2{font:500 clamp(28px,2.4vw,36px)/1.1 var(--serif);letter-spacing:-.012em;margin:0 0 14px}
+.ep-list{margin:0;padding:0;border-top:1px solid var(--black);list-style:none}
+.ep-list li{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--gray)}
+.ep-list img{width:72px;height:54px;flex:none;object-fit:cover}
+.ep-info{flex:1;min-width:0}
+.ep-info a{display:block;font:500 21px/1.2 var(--serif);text-decoration:none;text-wrap:balance}
+.ep-info a:hover{text-decoration:underline}
+.ep-info small{display:block;margin-top:4px;font:400 13px/1.3 var(--sans);opacity:.75}
+.ep-list .wave{width:30px;height:20px;flex:none;color:var(--theme)}
+html[data-theme=dark] .ep-list .wave{color:#f5f3ef}
+.ep-feed{margin-top:18px;font:400 14px/1.5 var(--sans)}
+.home-listen{padding-block:0 64px}
+.nav .nav-listen{--c:var(--brand,#285d5c)}
+@media (max-width:760px){
+  .ep-list li{gap:12px}
+  .ep-list img,.ep-list .wave{display:none}
+  .ep-info a{font-size:19px}
+  .ep-controls{gap:14px}
+}
+/* no celular estreito os cinco temas já ocupam a linha: "Ouvir" fica no menu */
+@media (max-width:600px){.nav .nav-listen{display:none}}
+
+/* com o link "Ouvir", as ligações do rodapé podem passar para a linha de baixo */
+.foot-inst{flex-wrap:wrap;row-gap:2px}
+
+/* "Ouvir" não é um tema: em vez do quadrado, um sinal de tocar */
+.nav .nav-listen::before{width:8px;height:9px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+
+html[data-theme=dark] .ep-list .round-play.on{background:#f5f3ef;border-color:#f5f3ef;color:#14201c}
+.ep-feed a{text-decoration:underline}

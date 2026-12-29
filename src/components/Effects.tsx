@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 type Row = { title: string; slug: string; theme: string; by?: string; photo?: string };
-type Props = { themes: { slug: string; name: string }[]; latest: Row[]; labels: { about: string } };
+type Props = { themes: { slug: string; name: string }[]; latest: Row[]; labels: { about: string }; listen?: boolean };
 
 let lenis: Lenis | null = null;
 const reducedMq = () => (typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : null);
@@ -22,7 +22,7 @@ function progressValue() {
   return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
 }
 
-export function SiteEffects({ themes, latest, labels }: Props) {
+export function SiteEffects({ themes, latest, labels, listen }: Props) {
   const router = useRouter();
   const path = usePathname();
 
@@ -85,9 +85,8 @@ export function SiteEffects({ themes, latest, labels }: Props) {
     dialog.addEventListener('close', onClose);
 
     const actions: Record<string, () => void> = {
-      all: () => show('Últimos artigos', rows(latest)),
       top: () => { if (lenis) lenis.scrollTo(0); else window.scrollTo({ top: 0, behavior: reduced?.matches ? 'auto' : 'smooth' }); },
-      menu: () => show('Temas', '<nav class="menu-list" aria-label="Temas">' + themes.map(t => `<a class="row" href="/${esc(t.slug)}" style="--c:var(--${esc(t.slug)})"><i aria-hidden="true"></i><span>${esc(t.name)}</span></a>`).join('') + `<a class="row" href="/sobre"><span>${esc(labels.about)}</span></a></nav>`),
+      menu: () => show('Temas', '<nav class="menu-list" aria-label="Temas">' + themes.map(t => `<a class="row" href="/${esc(t.slug)}" style="--c:var(--${esc(t.slug)})"><i aria-hidden="true"></i><span>${esc(t.name)}</span></a>`).join('') + (listen ? '<a class="row" href="/ouvir"><i aria-hidden="true" style="background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)"></i><span>Ouvir</span></a>' : '') + `<a class="row" href="/sobre"><span>${esc(labels.about)}</span></a></nav>`),
       search: () => {
         show('Buscar', '<input class="field" id="query" type="search" placeholder="Título, tema ou palavra" aria-label="Buscar por título, tema ou palavra do texto" autocomplete="off"><div id="results" aria-live="polite"></div>');
         const field = $<HTMLInputElement>('#query')!, results = $('#results')!;
@@ -140,6 +139,11 @@ export function SiteEffects({ themes, latest, labels }: Props) {
         return;
       }
       if (href && !link) { router.push(href); return; }
+      // com a narração aberta, nenhum link interno pode recarregar a página, senão o áudio para
+      if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !link.target && !link.hasAttribute('download')
+        && document.body.classList.contains('has-audio') && /^\/(?!\/|admin|uploads|api|podcast)/.test(dest) && !dest.startsWith('/#')) {
+        event.preventDefault(); router.push(dest); return;
+      }
       const target = t.closest('[data-action]') as HTMLElement | null;
       if (!target) return;
       const fn = actions[target.dataset.action || '']; if (fn) { event.preventDefault(); fn(); }
@@ -152,7 +156,7 @@ export function SiteEffects({ themes, latest, labels }: Props) {
     document.addEventListener('click', onClick);
     dialog.addEventListener('click', onDialogClick);
     return () => { document.removeEventListener('click', onClick); dialog.removeEventListener('click', onDialogClick); dialog.removeEventListener('close', onClose); };
-  }, [themes, latest, labels, path, router]);
+  }, [themes, latest, labels, listen, path, router]);
 
   return null;
 }
@@ -168,7 +172,8 @@ export function HeroFx() {
       gsap.from('.plaque > *', { y: 18, opacity: 0, duration: 0.45, ease: 'power3.out', delay: 0.12, stagger: 0.04, clearProps: 'all' });
       gsap.from('.hero-media', { opacity: 0, duration: 0.6, ease: 'power2.out', clearProps: 'all' });
       gsap.fromTo('.hero-media img', { scale: 1.08, yPercent: -1 }, { scale: 1.08, yPercent: 3.5, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top 15%', end: 'bottom top', scrub: true } });
-      gsap.from('.shelf .card', { y: 28, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power3.out', clearProps: 'all', scrollTrigger: { trigger: '.shelf', start: 'top 90%' } });
+      // limpa só o que a animação mexeu: 'all' apagaria também a cor do artigo (--theme) escrita no próprio cartão
+      gsap.from('.shelf .card', { y: 28, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.shelf', start: 'top 90%' } });
     });
     let off = () => {};
     if (fine) {
@@ -217,7 +222,7 @@ export function RailFx({ tog0, tog1 }: { tog0: string; tog1: string }) {
     toggle.addEventListener('click', onToggle);
     const ctx = reduced ? null : gsap.context(() => {
       gsap.from('.theme-head > *', { y: 10, opacity: 0, duration: 0.25, stagger: 0.02, ease: 'power3.out', clearProps: 'all' });
-      gsap.from(rail.children, { opacity: 0, duration: 0.25, stagger: 0.02, ease: 'power2.out', clearProps: 'all', onComplete: update });
+      gsap.from(rail.children, { opacity: 0, duration: 0.25, stagger: 0.02, ease: 'power2.out', clearProps: 'opacity', onComplete: update });
     });
     return () => {
       prev.removeEventListener('click', onPrev); next.removeEventListener('click', onNext); rail.removeEventListener('scroll', update); removeEventListener('resize', update);
@@ -234,14 +239,14 @@ export function ReaderFx() {
     const reader = $('.reader') as HTMLElement | null; if (!reader) return;
     document.body.classList.add('reading');
     reader.classList.add('still');
-    const bar = reader.querySelector('.r-bar') as HTMLElement, body = reader.querySelector('.r-body') as HTMLElement;
-    if (!bar || !body) return;
+    const header = reader.querySelector('header') as HTMLElement, body = reader.querySelector('.r-body') as HTMLElement;
+    if (!header || !body) return;
+    // o cabeçalho sai ao descer, para não disputar com o texto, e volta assim que o leitor sobe
     let lastY = scrollY;
-    bar.classList.toggle('away', scrollY < 240);
     const onScroll = () => {
       reader.classList.toggle('reading-body', body.getBoundingClientRect().top < innerHeight * 0.55);
-      if (scrollY < 240) bar.classList.add('away');
-      else if (Math.abs(scrollY - lastY) > 8) bar.classList.toggle('away', scrollY > lastY);
+      if (scrollY < 160) header.classList.remove('away');
+      else if (Math.abs(scrollY - lastY) > 8) header.classList.toggle('away', scrollY > lastY);
       if (Math.abs(scrollY - lastY) > 8) lastY = scrollY;
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();

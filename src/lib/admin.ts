@@ -3,6 +3,7 @@ import { q, one, pool } from './db';
 import { HttpError, type SessionUser } from './session';
 import { sanitizeBody, sanitizeInline, slugify } from './html';
 import { hexOk } from './colors';
+import { isCut, type Media } from './media';
 
 export const sha = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 const TZ = 'America/Bahia';
@@ -30,7 +31,9 @@ export async function getFull(id: string) {
   if (!r) throw new HttpError(404, 'Artigo não encontrado.');
   const vs = await q('select snapshot, reason, created_at from app_article_version where article_id=$1 order by id desc limit 10', [id]);
   const [x, y] = String(r.cover_focus || '50% 45%').split(' ').map(v => parseInt(v) || 50);
+  const media = (await one<{ value: Media }>('select value from app_setting where key=$1', ['media:' + id]))?.value || {};
   return {
+    cut: media.cut || '', audio: media.audio || '', audioDur: media.dur || 0, audioSize: media.size || 0,
     id: r.id, title: r.title, synopsis: r.synopsis, theme: r.theme, type: r.type, cover: r.cover_url, focus: [x, y], color: r.color, palette: r.palette || [],
     authors: r.authors || [], date: r.published_at ? isoDate(r.published_at) : '', access: r.access, gate: r.gate, html: r.body_html, notes: r.notes || {}, refs: r.refs || [],
     status: r.status, bg: (await one<{ value: any }>('select value from app_setting where key=$1', ['bg:' + id]))?.value?.url || '', versions: vs.map(v => v.snapshot)
@@ -101,6 +104,10 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
     await c.query('delete from app_article_version where article_id=$1', [rid]);
     for (const v of [head, ...vs].reverse()) await c.query('insert into app_article_version (article_id, snapshot, reason) values ($1,$2::jsonb,$3)', [rid, JSON.stringify(v), v.reason]);
     await c.query(`insert into app_setting (key,value) values ($1,$2::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now()`, ['bg:' + rid, JSON.stringify({ url: safeUrl(b.bg) })]);
+    const count = (v: any, max: number) => Math.max(0, Math.min(max, Math.round(+v || 0)));
+    const audio = safeUrl(b.audio);
+    const media: Media = { ...(isCut(b.cut) ? { cut: b.cut } : {}), ...(audio ? { audio, dur: count(b.audioDur, 36000), size: count(b.audioSize, 500_000_000) } : {}) };
+    await c.query(`insert into app_setting (key,value) values ($1,$2::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now()`, ['media:' + rid, JSON.stringify(media)]);
     await c.query('commit');
     return { id: rid!, slug, status: finalStatus };
   } catch (e) { await c.query('rollback'); throw e; } finally { c.release(); }

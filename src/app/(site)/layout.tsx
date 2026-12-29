@@ -1,4 +1,6 @@
+import '../audio.css';
 import { SiteEffects } from '@/components/Effects';
+import { AudioDock } from '@/components/Player';
 import { getThemes, listPublished } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { ThemeMode } from '@/components/ThemeMode';
@@ -31,7 +33,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 </div>
                 <div className="dialog-body" id="dialog-body" />
               </dialog>
-              <SiteEffects themes={themes.map(t => ({ slug: t.slug, name: t.name }))} latest={latest.slice(0, 12).map(a => ({ title: a.title, slug: a.slug, theme: names[a.theme] || '', by: a.authors.length ? shortName(mainAuthor(a.authors).name) : '', photo: a.authors.length ? mainAuthor(a.authors).photo || '' : '' }))} labels={{ about: T('h-about') }} />
+              <SiteEffects themes={themes.map(t => ({ slug: t.slug, name: t.name }))} latest={latest.slice(0, 12).map(a => ({ title: a.title, slug: a.slug, theme: names[a.theme] || '', by: a.authors.length ? shortName(mainAuthor(a.authors).name) : '', photo: a.authors.length ? mainAuthor(a.authors).photo || '' : '' }))} labels={{ about: T('h-about') }} listen={latest.some(a => a.audio)} />
+              <AudioDock />
     </>
   );
 }

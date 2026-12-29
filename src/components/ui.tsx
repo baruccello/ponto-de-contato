@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Article, Author } from '@/lib/content';
 import type { T } from '@/lib/texts';
+import { hexOk, hexToRgb, inkFor } from '@/lib/colors';
 
 export const Icon = ({ name }: { name: 'arrow' | 'left' | 'right' | 'up' | 'down' | 'clock' | 'calendar' }) => (
   <svg className="icon" aria-hidden="true"><use href={`#i-${name}`} /></svg>
@@ -50,30 +51,35 @@ export function ByMini({ a }: { a: Article }) {
 
 export const articleHref = (a: { slug: string }) => `/artigo/${a.slug}`;
 
-export function Card({ a, pill, T }: { a: Article; pill: string; T: T }) {
+/** `themeColor` é a cor do tema, usada quando o artigo não tem cor própria. O texto fica claro ou escuro conforme o contraste. */
+export function Card({ a, pill, T, themeColor }: { a: Article; pill: string; T: T; themeColor?: string }) {
+  const color = [a.color, themeColor].find(c => c && hexOk(c)) || '#111111';
   return (
-    <article className="card" style={{ ['--theme' as any]: a.color }}>
+    <article className="card" data-cut={a.cut} style={{ ['--theme' as any]: color, ['--on-theme' as any]: inkFor(hexToRgb(color)) }}>
       <div className="card-body">
         <Link prefetch className="card-link" href={articleHref(a)} aria-label={a.title} />
         <img src={a.coverUrl} alt="" width={640} height={760} loading="lazy" draggable={false} style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} />
         <div className="card-text">
           <p className="card-meta"><span className="pill">{pill}</span><span className="time"><Icon name="clock" />{a.min} {T('min')}</span></p>
           <h3><Link prefetch href={articleHref(a)}>{a.title}</Link></h3>
-          <p>{a.synopsis}</p>
-          <ByMini a={a} />
+          {a.synopsis ? <p>{a.synopsis}</p> : null}
+          <div className="card-foot"><ByMini a={a} /><span className="card-go" aria-hidden="true">{T('i-go')}<Icon name="arrow" /></span></div>
         </div>
       </div>
     </article>
   );
 }
 
-export function Entry({ a, T }: { a: Article; T: T }) {
+/** Tamanho do título conforme o comprimento, para o texto longo não empurrar o resto para fora da tela. */
+export const titleSize = (title: string) => (title.length > 48 ? 'longo' : title.length > 28 ? 'medio' : 'curto');
+
+export function Entry({ a, T, pill }: { a: Article; T: T; pill?: string }) {
   return (
     <li>
       <Link href={articleHref(a)}>
         <span className="thumb"><img src={a.coverUrl} alt="" loading="lazy" style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} /></span>
         <span><h3>{a.title}</h3><p>{a.synopsis}</p><ByMini a={a} /></span>
-        <span className="side"><span className="pill">{a.type}</span><span>{a.min} {T('min')}</span><Icon name="arrow" /></span>
+        <span className="side"><span className="pill">{pill || a.type}</span><span>{a.min} {T('min')}</span><Icon name="arrow" /></span>
       </Link>
     </li>
   );

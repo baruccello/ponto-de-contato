@@ -8,7 +8,7 @@ import { listForAdmin, getFull, saveArticle, sha } from '@/lib/admin';
 import { TEXT_DEFS, TEXT_DEFAULTS, ARTICLE_GROUP, getTextOverrides } from '@/lib/texts';
 import { getThemes, getTypes, getSetting, getSubscribeCfg } from '@/lib/content';
 import { sanitizeInline } from '@/lib/html';
-import { saveImage } from '@/lib/upload';
+import { saveImage, saveAudioLocal, signAudioUpload, hasBlob } from '@/lib/upload';
 import { syncPending, sheetConfigured, fmtStamp } from '@/lib/subscribe';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +28,7 @@ async function bootstrap(u: SessionUser) {
   for (const d of defs) values[d.id] = overrides[d.id] != null ? overrides[d.id] : d.def;
   return {
     user: { id: u.id, name: u.name, email: u.email, role: ROLE_NAME[u.role], bio: u.bio, photo: u.photo, photoCredit: u.photoCredit },
-    themes, types, defs, values, sub, contact: contact.href || '', about: { team: about.team || '' }, sheet: sheetConfigured(),
+    themes, types, defs, values, sub, contact: contact.href || '', about: { team: about.team || '' }, sheet: sheetConfigured(), audioDirect: hasBlob(),
     privacy: { ptitle: values.ptitle }
   };
 }
@@ -106,6 +106,13 @@ async function handle(req: Request, seg: string[]) {
     const form = await req.formData(); const f = form.get('file');
     if (!(f instanceof File)) throw new HttpError(400, 'Nenhum arquivo enviado.');
     return ok({ url: await saveImage(f, { maxW: String(form.get('kind')) === 'photo' ? 800 : 2400 }) });
+  }
+
+  if (route === 'audio' && method === 'POST') {
+    if (hasBlob()) return NextResponse.json(await signAudioUpload(req, await body()));
+    const f = (await req.formData()).get('file');
+    if (!(f instanceof File)) throw new HttpError(400, 'Nenhum arquivo enviado.');
+    return ok({ url: await saveAudioLocal(f) });
   }
 
   if (route === 'preview' && method === 'POST') {

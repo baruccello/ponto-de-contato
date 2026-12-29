@@ -2,7 +2,8 @@ import sharp from 'sharp';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { put } from '@vercel/blob';
+import { put, issueSignedToken } from '@vercel/blob';
+import { handleUploadPresigned, type HandleUploadPresignedBody } from '@vercel/blob/client';
 import { HttpError } from './session';
 
 const OK = /^image\/(png|jpe?g|webp|gif|avif)$/;
@@ -26,5 +27,38 @@ export async function saveImage(file: File, opts: { maxW?: number } = {}): Promi
   const dir = path.join(process.cwd(), '.uploads');
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, name), buf);
+  return `/uploads/${name}`;
+}
+
+/* ---------- Áudio ---------- */
+export const hasBlob = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+const AUDIO_MAX = 100 * 1024 * 1024;
+const AUDIO_TYPES = ['audio/mpeg', 'audio/mp4'];
+
+/**
+ * A Vercel limita a 4,5 MB o que passa pelo site, e uma narração costuma ser maior.
+ * Por isso o navegador envia o arquivo direto para o Blob, com uma autorização de uso único criada aqui.
+ */
+export async function signAudioUpload(req: Request, body: HandleUploadPresignedBody) {
+  return handleUploadPresigned({
+    request: req, body,
+    // não há aviso de volta do Blob (o admin recebe o endereço direto), então nenhuma chave é conferida
+    webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY || 'sem-aviso',
+    getSignedToken: async pathname => {
+      if (!/^pdc\/audio\/[a-f0-9]{16}\.(mp3|m4a)$/.test(pathname)) throw new HttpError(400, 'Nome de arquivo inválido.');
+      const limits = { allowedContentTypes: AUDIO_TYPES, maximumSizeInBytes: AUDIO_MAX, validUntil: Date.now() + 60 * 60 * 1000 };
+      return { token: await issueSignedToken({ pathname, operations: ['put'], ...limits }), urlOptions: { ...limits, addRandomSuffix: false } };
+    }
+  });
+}
+
+/** Só para testes no computador, sem o Vercel Blob. */
+export async function saveAudioLocal(file: File): Promise<string> {
+  if (process.env.NODE_ENV === 'production' && process.env.UPLOAD_LOCAL !== '1') throw new HttpError(500, 'Envio de áudio não configurado: conecte o Blob ao projeto na Vercel.');
+  const ext = /\.m4a$/i.test(file.name) ? 'm4a' : 'mp3';
+  if (file.size > AUDIO_MAX) throw new HttpError(400, 'O áudio passa de 100 MB.');
+  const name = `${crypto.randomBytes(8).toString('hex')}.${ext}`, dir = path.join(process.cwd(), '.uploads');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
   return `/uploads/${name}`;
 }
