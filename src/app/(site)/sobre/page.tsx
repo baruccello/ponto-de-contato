@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SitePage } from '@/components/SitePage';
-import { Icon } from '@/components/ui';
+import { Icon, WithPending } from '@/components/ui';
 import { getAbout, getContact } from '@/lib/content';
 import { getT } from '@/lib/texts';
 
@@ -10,6 +10,8 @@ export const metadata: Metadata = { title: 'Sobre' };
 
 export default async function About() {
   const [T, about, contact] = await Promise.all([getT(), getAbout(), getContact()]);
+  const lede = T('s-lede');
+  const writers = T('s-writers').includes('[PREENCHER') ? 'Baruc Silva é o fundador do Ponto de Contato. Cada texto é assinado, e o nome do autor, no alto do artigo, abre uma pequena apresentação.' : T('s-writers');
   return (
     <SitePage>
       <section className="about-hero" aria-labelledby="about-title">
@@ -37,14 +39,16 @@ export default async function About() {
         </div>
       </section>
       <section className="shell about-body" aria-label="Sobre o Ponto de Contato">
-        <p className="about-kicker about-kicker-dark">● O Ponto de Contato</p>
+        <p className="about-kicker about-kicker-dark">● {T('s-title')}</p>
         <div className="about-body-text">
-          <p className="about-manifesto">O Ponto de Contato é uma newsletter e uma comunidade para discutir assuntos profundos sem medo do questionamento.</p>
-          <p>Produzimos conteúdo e buscamos o conhecimento nas diversas áreas do saber humano: filosofia, teologia, música, cinema e cultura. Cada texto é assinado, pensado para render reflexão e conversa, e chega aos leitores às segundas, quartas e sextas.</p>
-          <p>Queremos sair do senso comum sem perder o rigor: informação confiável, fontes na mesa e espaço para discordar bem. Quem lê pode responder, sugerir temas e propor textos. A conversa faz parte do projeto.</p>
-          <p id="contato" tabIndex={-1}>Sugestões, correções e propostas de texto são bem-vindas.{contact
-            ? <> Escreva para <a href={contact}>{contact.replace(/^mailto:/, '')}</a>.</>
-            : null}</p>
+          {lede ? <p className="about-manifesto">{lede}</p> : null}
+          <dl className="about-info">
+            <div><dt>{T('s-wl')}</dt><dd><WithPending text={writers} /></dd></div>
+            <div><dt id="contato" tabIndex={-1}>{T('s-cl')}</dt>
+              <dd>{T('s-contact')}{contact
+                ? <> Escreva para <a href={contact}>{contact.replace(/^mailto:/, '')}</a>.</>
+                : <span className="pending">[A definir: endereço de contato]</span>}</dd></div>
+          </dl>
         </div>
       </section>
     </SitePage>

@@ -624,7 +624,7 @@ html.theme-anim body,html.theme-anim header,html.theme-anim #site-footer,html.th
 .about-card-slot img{width:44%}
 .about-card figcaption{padding:14px 6px 0;text-align:center}
 .about-card figcaption strong{display:block;font:500 19px/1.2 var(--serif)}
-.about-card figcaption span{display:block;font:500 13px/1.4 var(--sans);color:#666;margin-top:3px}
+.about-card figcaption span{display:block;font:700 14px/1.4 var(--sans);color:#2b2925;margin-top:4px}
 .about-body{display:grid;grid-template-columns:180px 1fr;gap:clamp(24px,4vw,64px);padding-top:64px;padding-bottom:80px}
 .about-kicker-dark{opacity:1;color:var(--brand);margin:8px 0 0}
 .about-body-text{max-width:68ch}
