@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SitePage } from '@/components/SitePage';
-import { Byline, Card, Icon, Ava, fmtDate, mainAuthor, translator, articleHref } from '@/components/ui';
+import { Card, Icon, Ava, fmtDate, mainAuthor, translator, articleHref, titleSize } from '@/components/ui';
 import { HeroFx } from '@/components/Effects';
 import { getThemes, getSubscribeCfg, listPublished } from '@/lib/content';
 import { HomeJoin } from '@/components/Subscribe';
@@ -28,7 +28,7 @@ export default async function Home() {
           <div className="plaque">
             <p className="latest-tag">{T('i-recent')}</p>
             <p className="kicker"><span className="pill">{feature.type}</span><span className="pill">{th[feature.theme]?.name}</span><span className="time"><Icon name="clock" />{feature.min} {T('min')}</span></p>
-            <h1 id="feature-title"><Link prefetch className="title-link" href={articleHref(feature)}>{feature.title}</Link></h1>
+            <h1 id="feature-title" data-size={titleSize(feature.title)}><Link prefetch className="title-link" href={articleHref(feature)}>{feature.title}</Link></h1>
             <p className="synopsis">{feature.synopsis}</p>
             <div className="meta">
               <div className="meta-by" id="feature-by"><Ava p={main} /><span>{T('by')} {main ? main.name : T('noauthor')}{tr ? `, ${T('trans')} ${tr.name}` : ''}<small>{fmtDate(feature.publishedAt, T)}</small></span></div>
@@ -40,9 +40,9 @@ export default async function Home() {
           <section className="latest" aria-labelledby="latest-title">
             <div className="latest-head">
               <h2 id="latest-title">{T('i-latest')}</h2>
-              <button className="text-link" data-action="all" aria-haspopup="dialog">{T('i-all')} <Icon name="arrow" /></button>
+              <Link className="text-link" href="/artigos">{T('i-all')} <Icon name="arrow" /></Link>
             </div>
-            <div className="shelf" id="shelf">{rest.map(a => <Card key={a.id} a={a} pill={th[a.theme]?.name || ''} T={T} />)}</div>
+            <div className="shelf" id="shelf">{rest.map(a => <Card key={a.id} a={a} pill={th[a.theme]?.name || ''} T={T} themeColor={th[a.theme]?.color} />)}</div>
           </section>
         )}
         <HomeJoin L={subLabels(T, cfg)} />

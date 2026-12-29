@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
-import { SiteFooter } from '@/components/SiteChrome';
-import { Byline, Icon, fmtDate, articleHref } from '@/components/ui';
+import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
+import { Byline, Icon, fmtDate, articleHref, titleSize } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
 import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
@@ -33,9 +33,13 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
 
   const L = subLabels(T, cfg);
   const ctx = { theme: a.theme, article: a.title };
-  const siblings = await listPublished(a.theme);
-  const idx = siblings.findIndex(x => x.id === a.id);
-  const nextUp = idx >= 0 ? (siblings.length > 1 ? siblings[(idx + 1) % siblings.length] : null) : siblings[0] || null;
+  // sugestão do fim: o artigo publicado imediatamente antes deste, de qualquer tema.
+  // O mais antigo de todos não tem anterior: nele, a sugestão é o mais recente do site.
+  const all = await listPublished();
+  const idx = all.findIndex(x => x.id === a.id);
+  const previous = idx >= 0 ? all[idx + 1] : all[0];
+  const suggestion = previous || (all[0]?.id !== a.id ? all[0] : null) || null;
+  const suggestionTheme = suggestion ? themes.find(t => t.slug === suggestion.theme)?.name : '';
   const showTail = !blocked;
   const base = (process.env.BETTER_AUTH_URL || '').replace(/\/$/, '');
   const authors = (a.authors || []).filter(p => p.role !== 'tradutor');
@@ -52,12 +56,12 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <article className="reader still" style={{ ['--theme' as any]: color, ['--on' as any]: inkFor(rgb), ['--mark' as any]: readable(rgb) }}>
-        <nav className="r-bar" aria-label="Navegação da leitura"><Link href={`/${a.theme}`}><Icon name="left" />{T('back')}</Link></nav>
+        <SiteHeader themes={themes} T={T} current={a.theme} />
         <div className="r-hero">
-          <div className="r-intro"><Link className="r-logo" href="/" aria-label="Ponto de Contato, início"><img src="/brand/logo.svg" width={520} height={181} alt="" /></Link>
+          <div className="r-intro">
             <p className="crumbs"><Link className="crumb-home" href="/"><Icon name="left" />Voltar ao início</Link><span className="crumb-theme"><span aria-hidden="true">/</span><Link href={`/${a.theme}`}>{theme?.name}</Link></span></p>
             <span className="r-type"><i aria-hidden="true" />{a.type}</span>
-            <h1 tabIndex={-1}>{a.title}</h1>
+            <h1 tabIndex={-1} data-size={titleSize(a.title)}>{a.title}</h1>
             <p className="lede">{a.synopsis}</p>
             <Byline a={a} T={T} />
             <p className="r-meta"><span><Icon name="calendar" />{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span><Icon name="clock" />{a.min} {T('minread')}</span></p>
@@ -85,7 +89,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             {showTail && mode !== 'gate' ? <SubBox L={L} ctx={ctx} /> : null}
             {showTail ? (
               <div className="r-end">
-                {nextUp ? <><p className="label">{T('next')}</p><Link className="next-card" href={articleHref(nextUp)}>{nextUp.coverUrl ? <img src={nextUp.coverUrl} alt="" loading="lazy" style={{ objectPosition: nextUp.coverFocus }} /> : null}<span><strong>{nextUp.title}</strong>{nextUp.synopsis ? <small>{nextUp.synopsis}</small> : null}</span><Icon name="arrow" /></Link></> : null}
+                {suggestion ? <><p className="label">{previous ? T('next') : T('i-recent')}</p><Link className="next-card" href={articleHref(suggestion)}>{suggestion.coverUrl ? <img src={suggestion.coverUrl} alt="" loading="lazy" style={{ objectPosition: suggestion.coverFocus }} /> : null}<span><em className="next-meta">{suggestionTheme ? `${suggestionTheme} · ` : ''}{suggestion.min} {T('min')}</em><strong>{suggestion.title}</strong>{suggestion.synopsis ? <small>{suggestion.synopsis}</small> : null}</span><Icon name="arrow" /></Link></> : null}
                 <div className="r-links"><Link className="back" href={`/${a.theme}`}><Icon name="left" />{T('backto')} {theme?.name}</Link><Link className="back" href="/"><Icon name="left" />{T('backhome')}</Link></div>
               </div>
             ) : null}

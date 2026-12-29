@@ -4,12 +4,13 @@ import type { T } from '@/lib/texts';
 import { Icon } from './ui';
 import { NavLinks } from './NavLinks';
 
-export function SiteHeader({ themes, T }: { themes: Theme[]; T: T }) {
+/** `current`: tema do artigo aberto, marcado no menu durante a leitura. */
+export function SiteHeader({ themes, T, current }: { themes: Theme[]; T: T; current?: string }) {
   return (
     <header className="shell">
       <div className="header-inner">
         <Link className="brand" href="/" aria-label="Ponto de Contato, início"><img src="/brand/logo.svg" width={520} height={181} alt="" /></Link>
-        <NavLinks themes={themes.map(t => ({ slug: t.slug, name: t.name }))} />
+        <NavLinks themes={themes.map(t => ({ slug: t.slug, name: t.name }))} current={current} />
         <div className="tools">
           <button className="icon-button" data-action="search" aria-label="Buscar artigos" aria-haspopup="dialog"><svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8" /><path d="m15.6 15.6 4.9 4.9" /></svg></button>
           <Link className="about" href="/sobre">{T('h-about')}<Icon name="arrow" /></Link>
