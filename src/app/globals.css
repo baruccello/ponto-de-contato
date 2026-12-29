@@ -652,3 +652,7 @@ html.theme-anim body,html.theme-anim header,html.theme-anim #site-footer,html.th
 .about-team-slot img{width:18%}
 .about-body-text p{font-family:var(--sans);font-weight:450;font-size:clamp(17px,1.4vw,19px);line-height:1.7}
 .about-body-text .about-manifesto{font-family:var(--sans);font-weight:550;font-size:clamp(24px,2.4vw,33px);line-height:1.35;letter-spacing:-.01em}
+
+.about-body{grid-template-columns:1fr}
+.about-body-text{max-width:76ch;margin:0 auto}
+.about-body-text .about-manifesto{font-family:var(--serif);font-weight:500}

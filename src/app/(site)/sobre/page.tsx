@@ -30,7 +30,6 @@ export default async function About() {
         </div>
       </section>
       <section className="shell about-body" aria-label="Sobre o Ponto de Contato">
-        <p className="about-kicker about-kicker-dark">● O Ponto de Contato</p>
         <div className="about-body-text">
           <p className="about-manifesto">O Ponto de Contato é uma newsletter e uma comunidade para discutir assuntos profundos sem medo do questionamento.</p>
           <p>Produzimos conteúdo e buscamos o conhecimento nas diversas áreas do saber humano: filosofia, teologia, música, cinema e cultura. Cada texto é assinado, pensado para render reflexão e conversa, e chega aos leitores às segundas, quartas e sextas.</p>
