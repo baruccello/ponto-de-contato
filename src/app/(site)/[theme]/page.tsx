@@ -36,7 +36,7 @@ export default async function ThemePage({ params }: { params: Promise<{ theme: s
             </div>
           </div>
         </div>
-        <div className="rail" id="rail" data-lenis-prevent-horizontal>{items.map(a => <Card key={a.id} a={a} pill={a.type} T={T} />)}</div>
+        <div className="rail" id="rail" data-lenis-prevent-horizontal>{items.map(a => <Card key={a.id} a={a} pill={a.type} T={T} themeColor={t.color} />)}</div>
         <div className="shell">
           {items.length ? (
             <div className="theme-actions">

@@ -491,7 +491,7 @@
     "id": "next",
     "g": "Leitura do artigo",
     "l": "Título do próximo artigo",
-    "def": "Continue lendo",
+    "def": "Você já leu este?",
     "m": false
   },
   {
