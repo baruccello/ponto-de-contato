@@ -17,7 +17,7 @@ export default async function Home() {
   const th = Object.fromEntries(themes.map(t => [t.slug, t]));
   const color = feature.color || th[feature.theme]?.color || '#111111';
   const list = feature.authors || [], main = mainAuthor(list), tr = translator(list, main);
-  const rest = all.slice(1, 9);
+  const rest = all.slice(1, 4);
   return (
     <SitePage>
       <div id="view-home" className="shell">
@@ -39,9 +39,10 @@ export default async function Home() {
         {rest.length > 0 && (
           <section className="latest" aria-labelledby="latest-title">
             <div className="latest-head">
-              <h2 id="latest-title">{T('i-latest')}</h2><div className="shelf-nav"><button type="button" data-shelf="-1" aria-label="Artigos anteriores">←</button><button type="button" data-shelf="1" aria-label="Próximos artigos">→</button><button className="text-link" data-action="all" aria-haspopup="dialog">{T('i-all')} <Icon name="arrow" /></button></div>
+              <h2 id="latest-title">{T('i-latest')}</h2>
+              <button className="text-link" data-action="all" aria-haspopup="dialog">{T('i-all')} <Icon name="arrow" /></button>
             </div>
-            <div className="shelf" id="shelf">{rest.map(a => <Card key={a.id} a={a} pill={th[a.theme]?.name || ''} T={T} color={a.color && a.color.toLowerCase() !== '#111111' ? a.color : th[a.theme]?.color} />)}</div>
+            <div className="shelf" id="shelf">{rest.map(a => <Card key={a.id} a={a} pill={th[a.theme]?.name || ''} T={T} />)}</div>
           </section>
         )}
         <HomeJoin L={subLabels(T, cfg)} />

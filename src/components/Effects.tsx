@@ -160,11 +160,6 @@ export function SiteEffects({ themes, latest, labels }: Props) {
 /** Entrada e movimento do destaque da página inicial. */
 export function HeroFx() {
   useEffect(() => {
-    const onShelf = (e: Event) => { const b = (e.target as HTMLElement).closest('[data-shelf]') as HTMLElement | null; if (!b) return; const shelf = document.getElementById('shelf'); if (shelf) shelf.scrollBy({ left: Number(b.dataset.shelf) * Math.min(880, shelf.clientWidth * .9), behavior: 'smooth' }); };
-    document.addEventListener('click', onShelf);
-    return () => document.removeEventListener('click', onShelf);
-  }, []);
-  useEffect(() => {
     const reduced = reducedMq()?.matches; if (reduced) return;
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const hero = $('.hero'); if (!hero) return;
