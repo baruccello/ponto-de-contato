@@ -41,7 +41,7 @@ export default async function Home() {
             <div className="latest-head">
               <h2 id="latest-title">{T('i-latest')}</h2><div className="shelf-nav"><button type="button" data-shelf="-1" aria-label="Artigos anteriores">←</button><button type="button" data-shelf="1" aria-label="Próximos artigos">→</button></div>
             </div>
-            <div className="shelf" id="shelf">{rest.map(a => <Card key={a.id} a={a} pill={th[a.theme]?.name || ''} T={T} color={a.color && a.color.toLowerCase() !== '#111111' ? a.color : th[a.theme]?.color} />)}<button type="button" className="shelf-all" data-action="all" aria-haspopup="dialog">Ver todos os artigos <Icon name="arrow" /></button></div>
+            <div className="shelf" id="shelf">{rest.map(a => <Card key={a.id} a={a} pill={th[a.theme]?.name || ''} T={T} color={a.color && a.color.toLowerCase() !== '#111111' ? a.color : th[a.theme]?.color} />)}</div>
           </section>
         )}
         <HomeJoin L={subLabels(T, cfg)} />
