@@ -49,7 +49,7 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
   const theme = await one('select slug from app_theme where slug=$1', [String(b.theme || '')]);
   if (!theme) throw new HttpError(400, 'Escolha um tema.');
   const types = (await q<{ name: string }>('select name from app_type')).map(t => t.name);
-  const type = types.includes(b.type) ? b.type : 'Artigo';
+  const type = types.includes(b.type) || b.type === 'Episódio' ? b.type : 'Artigo';
   const html = sanitizeBody(String(b.html || ''));
   const notes: Record<string, string> = {};
   for (const [k, v] of Object.entries(b.notes || {})) if (/^[\w-]{1,40}$/.test(k)) notes[k] = sanitizeInline(String(v));
