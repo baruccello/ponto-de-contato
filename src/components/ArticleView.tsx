@@ -62,10 +62,9 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             <Byline a={a} T={T} />
             <p className="r-meta"><span><Icon name="calendar" />{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span><Icon name="clock" />{a.min} {T('minread')}</span></p>
           </div>
-          <div className="r-slot" aria-hidden="true" />
+        <figure className="r-cover" style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt={a.title} /><div className="r-light" aria-hidden="true" /></figure>
         </div>
         <div className="r-wash" aria-hidden="true" />
-        <figure className="r-cover" style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt={a.title} /><div className="r-light" aria-hidden="true" /></figure>
         <figure className="r-bg" aria-hidden="true" style={{ ['--focus' as any]: a.bgUrl ? '50% 50%' : (a.coverFocus || '50% 45%') }}><img src={a.bgUrl || a.coverUrl} alt="" /></figure>
         <div className="r-body" id="conteudo" tabIndex={-1}>
           <div className="glass">
