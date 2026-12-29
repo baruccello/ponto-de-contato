@@ -718,3 +718,11 @@ html[data-theme=dark] .shelf .card-text{color:#f5f3ef!important}
   .r-intro{min-height:0;justify-content:flex-start;padding-top:36px}
   .r-logo{margin-bottom:24px}
 }
+
+/* Rodapé na mesma escala tipográfica do restante do site */
+.foot-logo{width:190px}
+.foot-brand p{font-size:17px}
+.foot-themes h2{font-size:14px}
+.flink{font-size:17px;padding:8px 0}
+.flink .icon{width:15px;height:15px}
+.foot-bar{font-size:15px;padding-top:16px}
