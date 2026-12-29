@@ -157,7 +157,7 @@ export function AudioDock() {
           </div>
           {t.cover ? <img className="player-cover cut-img" data-cut={t.cut} src={t.cover} alt="" style={{ objectPosition: t.focus }} /> : null}
           <p className="player-title">{t.title}</p>
-          {t.synopsis ? <p className="player-syn">{t.synopsis}</p> : null}<p className="player-theme">{t.theme} · Ponto de Contato</p>
+          {t.synopsis ? <p className="player-syn">{t.synopsis}</p> : null}<p className="player-theme"><img className="player-logo" src="/brand/logo.svg" alt="Ponto de Contato" /></p>
           <Seek track={t} bars={56} />
           <div className="player-controls">
             <button type="button" className="pill-btn" onClick={nextRate} aria-label={`Velocidade ${String(p.rate).replace('.', ',')}. Tocar para mudar`}>{String(p.rate).replace('.', ',')}x</button>
