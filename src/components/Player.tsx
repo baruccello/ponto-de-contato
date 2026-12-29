@@ -57,11 +57,11 @@ export function RoundPlay({ track, className = '' }: { track: Track; className?:
 /** Botão "Ouvir este artigo", na abertura do artigo. */
 export function ListenButton({ track }: { track: Track }) {
   const p = usePlayer(), mine = p.track?.src === track.src, on = mine && p.playing;
-  const label = mine && p.error ? 'Não foi possível tocar. Tentar de novo' : on ? 'Ouvindo' : mine && p.time > 5 ? 'Continuar ouvindo' : 'Ouvir este artigo';
+  const label = mine && p.error ? 'Não foi possível tocar. Tentar de novo' : on ? 'Ouvindo' : mine && p.time > 5 ? 'Continuar ouvindo' : track.episode ? 'Ouvir o episódio' : 'Ouvir este artigo';
   return (
     <button type="button" className="listen" onClick={() => toggle(track)}>
       <span className="listen-ico"><Ico n={on ? 'pause' : 'play'} size={18} /></span>
-      <span className="listen-label">{label}</span>
+      <span className="listen-label">{label}<small className="listen-kind">{track.episode ? 'Episódio em áudio' : 'Narração por IA · acessibilidade'}</small></span>
       <Wave seed={track.id} bars={9} playing={on} />
       {minutes(track.dur) ? <span className="listen-min">{minutes(track.dur)} min</span> : null}
     </button>

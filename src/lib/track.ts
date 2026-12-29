@@ -3,10 +3,10 @@ import type { Cut } from './media';
 import { hexToRgb, inkFor } from './colors';
 
 /** O que o player precisa saber de um artigo narrado. */
-export type Track = { id: string; href: string; title: string; synopsis: string; theme: string; cover: string; focus: string; color: string; ink: string; cut: Cut; src: string; dur: number };
+export type Track = { id: string; href: string; title: string; synopsis: string; theme: string; cover: string; focus: string; color: string; ink: string; cut: Cut; src: string; dur: number; episode: boolean };
 
 export function toTrack(a: Article, themeName: string, color: string): Track {
-  return { id: a.id, href: `/artigo/${a.slug}`, title: a.title, synopsis: a.synopsis, theme: themeName, cover: a.coverUrl, focus: a.coverFocus, color, ink: inkFor(hexToRgb(color)), cut: a.cut, src: a.audio, dur: a.audioDur };
+  return { id: a.id, href: `/artigo/${a.slug}`, title: a.title, synopsis: a.synopsis, theme: themeName, cover: a.coverUrl, focus: a.coverFocus, color, ink: inkFor(hexToRgb(color)), cut: a.cut, src: a.audio, dur: a.audioDur, episode: a.type === 'Episódio' };
 }
 
 export const minutes = (sec: number) => (sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0);

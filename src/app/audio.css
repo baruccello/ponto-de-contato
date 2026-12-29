@@ -101,3 +101,5 @@ html[data-theme=dark] .ep-list .wave{color:#f5f3ef}
 
 html[data-theme=dark] .ep-list .round-play.on{background:#f5f3ef;border-color:#f5f3ef;color:#14201c}
 .ep-feed a{text-decoration:underline}
+
+.listen-kind{display:block;font:500 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;opacity:.62;margin-top:2px}

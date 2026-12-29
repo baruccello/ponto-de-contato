@@ -25,7 +25,7 @@ const getMedia = cache(async (): Promise<Map<string, Media>> =>
 export const getThemes = cache(async (): Promise<Theme[]> =>
   (await q('select slug,name,color,position from app_theme order by position')).map(r => ({ slug: r.slug, name: r.name, color: r.slug==='filosofia' && r.color?.toLowerCase()==='#777d61' ? '#5c6248' : r.color, position: r.position })));
 
-export const getTypes = cache(async (): Promise<string[]> => (await q('select name from app_type order by position, name')).map(r => r.name));
+export const getTypes = cache(async (): Promise<string[]> => { const t = (await q('select name from app_type order by position, name')).map(r => r.name); return t.includes('Episódio') ? t : [...t, 'Episódio']; });
 
 /** Todos os publicados, do mais novo ao mais antigo, já com áudio e corte. */
 const listAll = cache(async (): Promise<Article[]> => {
