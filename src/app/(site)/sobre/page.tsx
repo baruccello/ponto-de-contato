@@ -25,7 +25,7 @@ export default async function About() {
           <figure className="about-team-photo">
             {about.team
               ? <img src={about.team} alt="Equipe do Ponto de Contato" />
-              : <div className="about-team-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /><span>Foto da equipe</span></div>}
+              : <div className="about-team-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /></div>}
           </figure>
         </div>
       </section>

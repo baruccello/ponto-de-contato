@@ -18,7 +18,7 @@ const map = (r: any): Article => ({
 });
 
 export const getThemes = cache(async (): Promise<Theme[]> =>
-  (await q('select slug,name,color,position from app_theme order by position')).map(r => ({ slug: r.slug, name: r.name, color: r.color, position: r.position })));
+  (await q('select slug,name,color,position from app_theme order by position')).map(r => ({ slug: r.slug, name: r.name, color: r.slug==='filosofia' && r.color?.toLowerCase()==='#777d61' ? '#5c6248' : r.color, position: r.position })));
 
 export const getTypes = cache(async (): Promise<string[]> => (await q('select name from app_type order by position, name')).map(r => r.name));
 
@@ -51,3 +51,10 @@ export type SubscribeCfg = { short: number; long: number; cut: number; waReq: bo
 export const getSubscribeCfg = async (): Promise<SubscribeCfg> => ({ short: 200, long: 800, cut: 35, waReq: false, ...(await getSetting('subscribe', {})) });
 export const getContact = async (): Promise<string> => (await getSetting<{ href: string }>('contact', { href: '' })).href || '';
 export const getAbout = async (): Promise<{ team: string }> => ({ team: '', ...(await getSetting('about', {})) });
+
+/** Temas com ao menos um artigo publicado (menu e rodapé). */
+export const getVisibleThemes = cache(async (): Promise<Theme[]> => {
+  const [themes, rows] = await Promise.all([getThemes(), q(`select distinct theme from app_article where status='publicado' and (published_at is null or published_at <= now())`)]);
+  const used = new Set(rows.map((r:any)=>r.theme));
+  return themes.filter(t=>used.has(t.slug));
+});

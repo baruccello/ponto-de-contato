@@ -4,7 +4,7 @@ import { SiteFooter } from '@/components/SiteChrome';
 import { Byline, Icon, fmtDate, articleHref } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
-import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
+import { getThemes, getVisibleThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { hexToRgb, inkFor, readable } from '@/lib/colors';
 import { renderBody, splitAt, stripTags, wordsIn } from '@/lib/html';
@@ -12,13 +12,19 @@ import { subLabels } from '@/lib/sublabels';
 import { SUB_COOKIE, validSubToken, isCrawler } from '@/lib/subscribe';
 
 export async function ArticleView({ a, preview = false }: { a: Article; preview?: boolean }) {
-  const [T, themes, cfg, ck, hd, contact] = await Promise.all([getT(), getThemes(), getSubscribeCfg(), cookies(), headers(), getContact()]);
+  const [T, themes, visibleThemes, cfg, ck, hd, contact] = await Promise.all([getT(), getThemes(), getVisibleThemes(), getSubscribeCfg(), cookies(), headers(), getContact()]);
   const theme = themes.find(t => t.slug === a.theme);
   const color = a.color || theme?.color || '#111111';
   const rgb = hexToRgb(color);
   const subscriber = preview || validSubToken(ck.get(SUB_COOKIE)?.value);
   const crawler = isCrawler(hd.get('user-agent'));
   const full = renderBody(a.bodyHtml, a.notes);
+  // Foto mencionada no texto ("na foto abaixo...") entra no corpo, após o parágrafo.
+  if (a.coverUrl && /foto abaixo/i.test(full.html) && !full.html.includes('body-photo')) {
+    const cap = /Murray/i.test(full.html) ? 'Padre Robert Murray' : a.title;
+    full.html = full.html.replace(/(<p[^>]*>[^<]*foto abaixo[\s\S]*?<\/p>)/i,
+      `$1<figure class="body-photo"><img src="${a.coverUrl}" alt="${cap}" loading="lazy" /><figcaption>${cap}</figcaption></figure>`);
+  }
 
   const total = wordsIn(a.bodyHtml);
   let mode: 'gate' | 'mid' | 'end' = (a.gate === 'sempre' || (a.gate !== 'nunca' && total >= cfg.long)) ? 'gate' : total < cfg.short ? 'end' : 'mid';
@@ -54,7 +60,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
       <article className="reader still" style={{ ['--theme' as any]: color, ['--on' as any]: inkFor(rgb), ['--mark' as any]: readable(rgb) }}>
         <nav className="r-bar" aria-label="Navegação da leitura"><Link href={`/${a.theme}`}><Icon name="left" />{T('back')}</Link></nav>
         <div className="r-hero">
-          <div className="r-intro">
+          <div className="r-intro"><Link className="r-logo" href="/" aria-label="Ponto de Contato, início"><img src="/brand/logo.svg" width={520} height={181} alt="" /></Link>
             <p className="crumbs"><Link className="crumb-home" href="/"><Icon name="left" />Voltar ao início</Link><span className="crumb-theme"><span aria-hidden="true">/</span><Link href={`/${a.theme}`}>{theme?.name}</Link></span></p>
             <span className="r-type"><i aria-hidden="true" />{a.type}</span>
             <h1 tabIndex={-1}>{a.title}</h1>
@@ -92,7 +98,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             ) : null}
           </div>
         </div>
-        <SiteFooter themes={themes} T={T} contact={contact} />
+        <SiteFooter themes={visibleThemes} T={T} contact={contact} />
       </article>
       <ReaderFx />
     </>

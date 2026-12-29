@@ -1,10 +1,10 @@
-import { getThemes, getContact } from '@/lib/content';
+import { getVisibleThemes, getContact } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 
 /** Moldura das páginas comuns: cabeçalho, conteúdo e rodapé. */
 export async function SitePage({ children }: { children: React.ReactNode }) {
-  const [themes, T, contact] = await Promise.all([getThemes(), getT(), getContact()]);
+  const [themes, T, contact] = await Promise.all([getVisibleThemes(), getT(), getContact()]);
   return (
     <div className="sheet">
       <SiteHeader themes={themes} T={T} />
