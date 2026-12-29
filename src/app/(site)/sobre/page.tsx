@@ -22,33 +22,22 @@ export default async function About() {
             <h1 id="about-title" tabIndex={-1}>Informação confiável para compreender melhor o mundo.</h1>
             <p className="about-hero-lede">Newsletter e comunidade de ensaios sobre filosofia, teologia, música, cinema e cultura, para discutir assuntos profundos sem medo do questionamento.</p>
           </div>
-          <div className="about-cards" aria-label="Equipe editorial">
-            <figure className="about-card">
-              <div className="about-card-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /></div>
-              <figcaption><strong>Editor</strong><span>equipe editorial</span></figcaption>
-            </figure>
-            <figure className="about-card about-card-main">
-              <img src="/brand/baruc.jpg" alt="Baruc Silva" />
-              <figcaption><strong>Baruc Silva</strong><span>nosso fundador</span></figcaption>
-            </figure>
-            <figure className="about-card">
-              <div className="about-card-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /></div>
-              <figcaption><strong>Editor</strong><span>equipe editorial</span></figcaption>
-            </figure>
-          </div>
+          <figure className="about-team-photo">
+            {about.team
+              ? <img src={about.team} alt="Equipe do Ponto de Contato" />
+              : <div className="about-team-slot" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /><span>Foto da equipe</span></div>}
+          </figure>
         </div>
       </section>
       <section className="shell about-body" aria-label="Sobre o Ponto de Contato">
-        <p className="about-kicker about-kicker-dark">● {T('s-title')}</p>
+        <p className="about-kicker about-kicker-dark">● O Ponto de Contato</p>
         <div className="about-body-text">
-          {lede ? <p className="about-manifesto">{lede}</p> : null}
-          <dl className="about-info">
-            <div><dt>{T('s-wl')}</dt><dd><WithPending text={writers} /></dd></div>
-            <div><dt id="contato" tabIndex={-1}>{T('s-cl')}</dt>
-              <dd>{T('s-contact')}{contact
-                ? <> Escreva para <a href={contact}>{contact.replace(/^mailto:/, '')}</a>.</>
-                : <span className="pending">[A definir: endereço de contato]</span>}</dd></div>
-          </dl>
+          <p className="about-manifesto">O Ponto de Contato é uma newsletter e uma comunidade para discutir assuntos profundos sem medo do questionamento.</p>
+          <p>Produzimos conteúdo e buscamos o conhecimento nas diversas áreas do saber humano: filosofia, teologia, música, cinema e cultura. Cada texto é assinado, pensado para render reflexão e conversa, e chega aos leitores às segundas, quartas e sextas.</p>
+          <p>Queremos sair do senso comum sem perder o rigor: informação confiável, fontes na mesa e espaço para discordar bem. Quem lê pode responder, sugerir temas e propor textos. A conversa faz parte do projeto.</p>
+          <p id="contato" tabIndex={-1}>Sugestões, correções e propostas de texto são bem-vindas.{contact
+            ? <> Escreva para <a href={contact}>{contact.replace(/^mailto:/, '')}</a>.</>
+            : null}</p>
         </div>
       </section>
     </SitePage>

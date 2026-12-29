@@ -643,3 +643,12 @@ html.theme-anim body,html.theme-anim header,html.theme-anim #site-footer,html.th
 .about-card figcaption{position:absolute;left:10px;right:10px;bottom:10px;padding:12px 14px;text-align:left;background:rgb(20 28 25/.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgb(255 255 255/.35);border-radius:12px;color:#fff}
 .about-card figcaption strong{font-size:18px}
 .about-card figcaption span{color:#f0f0f0}
+
+/* Sobre sem cards: foto única da equipe e texto leve em Metropolis */
+.about-team-photo{margin:0}
+.about-team-photo>img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;filter:grayscale(1);transition:transform .35s var(--ease)}
+.about-team-photo:hover>img{transform:scale(1.015)}
+.about-team-slot{aspect-ratio:4/3;border-radius:18px;background:var(--brand);display:grid;place-items:center;align-content:center;gap:14px;color:#e8f0ee;font:600 14px var(--sans)}
+.about-team-slot img{width:18%}
+.about-body-text p{font-family:var(--sans);font-weight:450;font-size:clamp(17px,1.4vw,19px);line-height:1.7}
+.about-body-text .about-manifesto{font-family:var(--sans);font-weight:550;font-size:clamp(24px,2.4vw,33px);line-height:1.35;letter-spacing:-.01em}
