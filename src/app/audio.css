@@ -116,3 +116,13 @@ body:has(dialog.player[open]) .dock{display:none}
 .jump{width:56px;height:56px;border:1px solid color-mix(in srgb,var(--on-theme) 45%,transparent);border-radius:50%}
 .jump b{top:50%;transform:translateY(-50%);font-size:12px}
 .jump svg{opacity:.9}
+
+/* Botão de apoio flutuante: fora do fluxo da tipografia */
+.listen{position:fixed;right:18px;bottom:104px;z-index:7;width:auto;max-width:min(320px,calc(100vw - 36px));margin:0;box-shadow:0 14px 36px rgb(0 0 0/.28);animation:listen-in .45s cubic-bezier(.2,.8,.2,1) both}
+.listen-ico{position:relative}
+.listen-ico::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid color-mix(in srgb,var(--brand,#285d5c) 55%,transparent);animation:listen-pulse 2.4s ease-out infinite}
+@keyframes listen-pulse{0%{transform:scale(.82);opacity:.9}70%,100%{transform:scale(1.22);opacity:0}}
+@keyframes listen-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.listen,.listen-ico::after{animation:none}}
+@media (max-width:640px){.listen{right:12px;bottom:96px;padding-right:16px}.listen-label{font-size:14px}}
+body.has-audio .listen{bottom:104px}
