@@ -60,7 +60,7 @@ export function Card({ a, pill, T, themeColor }: { a: Article; pill: string; T: 
         <Link prefetch className="card-link" href={articleHref(a)} aria-label={a.title} />
         <img src={a.coverUrl} alt="" width={640} height={760} loading="lazy" draggable={false} style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} />
         <div className="card-text">
-          <p className="card-meta"><span className="pill">{pill}</span><span className="time"><Icon name="clock" />{a.min} {T('min')}</span></p>
+          <p className="card-meta"><span className="pill">{pill}</span><span className="time"><Icon name="clock" />{a.min} {T('min')}</span>{a.audio ? <span className="ia-mark" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade">✦</span> : null}</p>
           <h3><Link prefetch href={articleHref(a)}>{a.title}</Link></h3>
           {a.synopsis ? <p>{a.synopsis}</p> : null}
           <div className="card-foot"><ByMini a={a} /><span className="card-go" aria-hidden="true">{T('i-go')}<Icon name="arrow" /></span></div>

@@ -30,7 +30,7 @@ export default async function Home() {
           </div>
           <div className="plaque">
             <p className="latest-tag">{T('i-recent')}</p>
-            <p className="kicker"><span className="pill">{feature.type}</span><span className="pill">{th[feature.theme]?.name}</span><span className="time"><Icon name="clock" />{feature.min} {T('min')}</span></p>
+            <p className="kicker"><span className="pill">{feature.type}</span><span className="pill">{th[feature.theme]?.name}</span><span className="time"><Icon name="clock" />{feature.min} {T('min')}</span>{feature.audio ? <span className="ia-mark" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade">✦</span> : null}</p>
             <h1 id="feature-title" data-size={titleSize(feature.title)}><Link prefetch className="title-link" href={articleHref(feature)}>{feature.title}</Link></h1>
             <p className="synopsis">{feature.synopsis}</p>
             <div className="meta">
