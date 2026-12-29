@@ -4,7 +4,7 @@ import { SiteFooter } from '@/components/SiteChrome';
 import { Byline, Icon, fmtDate, articleHref } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
-import { getThemes, getVisibleThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
+import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { hexToRgb, inkFor, readable } from '@/lib/colors';
 import { renderBody, splitAt, stripTags, wordsIn } from '@/lib/html';
@@ -12,7 +12,7 @@ import { subLabels } from '@/lib/sublabels';
 import { SUB_COOKIE, validSubToken, isCrawler } from '@/lib/subscribe';
 
 export async function ArticleView({ a, preview = false }: { a: Article; preview?: boolean }) {
-  const [T, themes, visibleThemes, cfg, ck, hd, contact] = await Promise.all([getT(), getThemes(), getVisibleThemes(), getSubscribeCfg(), cookies(), headers(), getContact()]);
+  const [T, themes, cfg, ck, hd, contact] = await Promise.all([getT(), getThemes(), getSubscribeCfg(), cookies(), headers(), getContact()]);
   const theme = themes.find(t => t.slug === a.theme);
   const color = a.color || theme?.color || '#111111';
   const rgb = hexToRgb(color);
@@ -98,7 +98,7 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
             ) : null}
           </div>
         </div>
-        <SiteFooter themes={visibleThemes} T={T} contact={contact} />
+        <SiteFooter themes={themes} T={T} contact={contact} />
       </article>
       <ReaderFx />
     </>
