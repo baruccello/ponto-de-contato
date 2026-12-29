@@ -234,15 +234,8 @@ export function ReaderFx() {
     const reader = $('.reader') as HTMLElement | null; if (!reader) return;
     document.body.classList.add('reading');
     reader.classList.add('still');
-    const cover = reader.querySelector('.r-cover') as HTMLElement, slot = reader.querySelector('.r-slot') as HTMLElement;
     const bar = reader.querySelector('.r-bar') as HTMLElement, body = reader.querySelector('.r-body') as HTMLElement;
-    const place = () => {
-      const r = slot.getBoundingClientRect(), base = reader.getBoundingClientRect();
-      cover.style.top = `${r.top - base.top}px`; cover.style.left = `${r.left - base.left}px`;
-      cover.style.width = `${r.width}px`; cover.style.height = `${r.height}px`;
-    };
-    place(); addEventListener('resize', place);
-    document.fonts.ready.then(place);
+    if (!bar || !body) return;
     let lastY = scrollY;
     bar.classList.toggle('away', scrollY < 240);
     const onScroll = () => {
@@ -252,7 +245,7 @@ export function ReaderFx() {
       if (Math.abs(scrollY - lastY) > 8) lastY = scrollY;
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
-    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', place); document.body.classList.remove('reading'); };
+    return () => { removeEventListener('scroll', onScroll); document.body.classList.remove('reading'); };
   }, []);
   return null;
 }
