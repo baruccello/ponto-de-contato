@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SitePage } from '@/components/SitePage';
-import { Card, Icon, Ava, fmtDate, mainAuthor, translator, articleHref, titleSize } from '@/components/ui';
+import { Card, Icon, Ava, CoverAva, fmtDate, mainAuthor, translator, articleHref, titleSize } from '@/components/ui';
 import { HeroFx } from '@/components/Effects';
 import { getThemes, getSubscribeCfg, listPublished, listAudio } from '@/lib/content';
 import { EpisodeList } from '@/components/Player';
@@ -26,7 +26,7 @@ export default async function Home() {
       <div id="view-home" className="shell">
         <article className="hero" aria-labelledby="feature-title" data-href={articleHref(feature)} style={{ ['--theme' as any]: color, ['--on-theme' as any]: inkFor(hexToRgb(color)) }}>
           <div className="hero-media" data-cut={feature.cut}>
-            <div className="drift"><div className="zoom"><img src={feature.coverUrl} srcSet={[640,828,1080,1600].map(w=>`/_next/image?url=${encodeURIComponent(feature.coverUrl)}&w=${w}&q=75 ${w}w`).join(', ')} sizes="(max-width:820px) 100vw, 55vw" width={2200} height={1300} fetchPriority="high" decoding="async" alt="" style={{ objectPosition: feature.coverFocus }} /></div></div>
+            <CoverAva a={feature} /><div className="drift"><div className="zoom"><img src={feature.coverUrl} srcSet={[640,828,1080,1600].map(w=>`/_next/image?url=${encodeURIComponent(feature.coverUrl)}&w=${w}&q=75 ${w}w`).join(', ')} sizes="(max-width:820px) 100vw, 55vw" width={2200} height={1300} fetchPriority="high" decoding="async" alt="" style={{ objectPosition: feature.coverFocus }} /></div></div>
           </div>
           <div className="plaque">
             <p className="latest-tag">{T('i-recent')}</p>
