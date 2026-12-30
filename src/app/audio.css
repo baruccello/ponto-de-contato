@@ -229,3 +229,7 @@ dialog.share :focus-visible{outline:2px solid currentColor;outline-offset:2px}
   .listen{width:calc(100% + 44px)}
   .listen .wave{max-width:none}
 }
+
+/* Selo de narração bem visível no destaque e nos cards */
+.ia-mark{opacity:1;width:28px;height:28px;border-width:1.5px}
+.ia-mark .a11y-ico{width:16px;height:16px}
