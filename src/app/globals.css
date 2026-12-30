@@ -876,3 +876,20 @@ html[data-theme=dark] .sb-label::before{background:#7fc8bc}
 @media(max-width:899px){.abertura-grade{grid-template-columns:minmax(0,1fr)}}
 
 .abertura-grade:not(:has(.nota-abertura)){grid-template-columns:minmax(0,1fr)}
+
+
+/* Hierarquia 30/dez/2026: chamada do destaque junto da sinopse */
+.hero-go{display:inline-flex;align-items:center;gap:8px;margin:2px 0 22px;font:600 16px/1 var(--sans);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.hero-go .icon{width:20px;height:20px}
+.hero-go:hover .icon{transform:translate(3px,-3px)}
+.hero-go:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+
+/* Abertura do artigo mais curta no celular: primeiro parágrafo mais perto */
+@media (max-width:820px){
+  .r-intro{padding:24px 22px 18px}
+  .crumbs{margin-bottom:18px}
+  .r-type{margin-bottom:14px}
+  .r-intro h1{margin-bottom:14px}
+  .r-intro .lede{margin-bottom:18px}
+  .r-cover{aspect-ratio:21/10}
+}
