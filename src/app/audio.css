@@ -233,3 +233,7 @@ dialog.share :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 /* Selo de narração bem visível no destaque e nos cards */
 .ia-mark{opacity:1;width:28px;height:28px;border-width:1.5px}
 .ia-mark .a11y-ico{width:16px;height:16px}
+
+/* Relógio do tempo de leitura proporcional ao selo de narração */
+.kicker .time .icon,.card-meta .time .icon{width:16px;height:16px}
+.kicker .time,.card-meta .time{font-size:15px}
