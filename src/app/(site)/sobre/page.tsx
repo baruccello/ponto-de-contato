@@ -24,7 +24,7 @@ export default async function About() {
           {/* foto enviada no admin, em Imagem da equipe: PNG ou WebP com fundo transparente */}
           {about.team
             ? <figure className="sb-photo"><img src={about.team} alt="Equipe do Ponto de Contato" /></figure>
-            : <div className="sb-photo vazia" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" /></div>}
+            : <div className="sb-photo vazia" aria-hidden="true"><img src="/brand/simbolo-branco.svg" alt="" width={200} height={200} /></div>}
         </section>
       </div>
       <section className="shell sb-body" aria-labelledby="sb-label">

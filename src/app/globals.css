@@ -573,7 +573,7 @@ html[data-theme=dark] .fig-card figcaption{color:#35332f}
 .home-join-note{font:400 12.5px/1.4 var(--sans);opacity:.82;margin-top:14px}
 @media (max-width:560px){.home-join .sub-form{grid-template-columns:1fr}.home-join .sub-form .sub-btn{grid-row:auto;grid-column:1;justify-self:stretch}}
 
-.home-join-photo{position:absolute;top:0;right:0;bottom:0;width:42%;background:#1d4746 url(/brand/equipe.jpg) center/cover no-repeat;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);display:grid;place-items:center;transition:transform .45s var(--ease),filter .45s var(--ease);transform-origin:right center}
+.home-join-photo{position:absolute;top:0;right:0;bottom:0;width:42%;background:#1d4746; /* foto da equipe entra aqui quando houver arquivo */clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);display:grid;place-items:center;transition:transform .45s var(--ease),filter .45s var(--ease);transform-origin:right center}
 .home-join-photo::before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 0 calc(24% - 2px),rgb(255 255 255/.55) calc(24% - 2px) 24%,transparent 24%)}
 .home-join-photo span{font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgb(255 255 255/.55);margin-left:18%}
 .home-join-photo:hover{transform:scale(1.025);filter:brightness(1.07)}
