@@ -27,7 +27,6 @@ export async function SiteHeader({ themes, T, current }: { themes: Theme[]; T: T
 }
 
 export async function SiteFooter({ themes, T, contact }: { themes: Theme[]; T: T; contact: string }) {
-  const listen = await hasAudio();
   return (
     <footer className="shell" id="site-footer">
       <div className="foot-main">
@@ -36,7 +35,6 @@ export async function SiteFooter({ themes, T, contact }: { themes: Theme[]; T: T
           <p>{T('f-tag')}</p>
           <nav className="foot-inst" aria-label="Institucional">
             <Link className="flink" href="/sobre">{T('f-about')}<Icon name="arrow" /></Link>
-            {listen ? <Link className="flink" href="/ouvir">Ouvir<Icon name="arrow" /></Link> : null}
             <Link className="flink" href="/sobre#contato" data-contact>{T('f-contact')}<Icon name="arrow" /></Link>
             <Link className="flink" href="/privacidade">{T('f-privacy')}<Icon name="arrow" /></Link>
           </nav>
