@@ -54,3 +54,18 @@ As variáveis de ambiente estão descritas em `.env.example`. Para testar no com
 
 - A biblioteca de leitura de HTML (`cheerio`) tem avisos de lentidão com documentos muito aninhados. Só quem está logado no admin consegue enviar HTML, e o servidor recusa textos acima de 600 mil caracteres.
 - Texto da política de privacidade e consentimento do formulário são modelos: precisam de revisão jurídica antes de ir ao ar.
+
+### Atualização do acervo
+
+Antes de servir esta versão, rode `npm run db:migrate` no banco da instalação.
+A migração calcula o tempo de leitura e o texto pesquisável dos artigos existentes.
+O PostgreSQL mantém os dois campos atualizados quando o corpo muda. Se a extensão
+`pg_trgm` já estiver instalada, a migração também cria um índice para buscas por trecho.
+
+### Verificação editorial local
+
+Com um banco exclusivo de teste, rode a migração, carregue os dados de demonstração
+e inicie o site. O teste cria e publica um artigo e cadastra um leitor nesse banco.
+Use uma conta editorial de teste com login por senha, Python com Playwright e Chromium.
+Defina `PDC_TEST_URL` (localhost), `PDC_TEST_EMAIL` e `PDC_TEST_PASSWORD` e execute
+`python tests/editorial.py`. O caminho do navegador pode ser informado em `CHROMIUM_PATH`.

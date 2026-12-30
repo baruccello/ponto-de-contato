@@ -875,14 +875,16 @@ html[data-theme=dark] .sb-label::before{background:#7fc8bc}
 .abertura-grade{display:grid;grid-template-columns:minmax(0,1fr) 318px;column-gap:44px;align-items:start;width:100%}
 @media(max-width:899px){.abertura-grade{grid-template-columns:minmax(0,1fr)}}
 
-.abertura-grade:not(:has(.nota-abertura)){grid-template-columns:minmax(0,1fr)}
-
-
-/* Hierarquia 30/dez/2026: chamada do destaque junto da sinopse */
-.hero-go{display:inline-flex;align-items:center;gap:8px;margin:2px 0 22px;font:600 16px/1 var(--sans);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.hero-go .icon{width:20px;height:20px}
-.hero-go:hover .icon{transform:translate(3px,-3px)}
-.hero-go:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+.feature-cta,.archive-pages a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;text-underline-offset:.22em;text-decoration:underline;font-weight:500}
+.feature-cta:focus-visible,.archive-pages a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.archive-pages{display:flex;justify-content:center;align-items:center;gap:1rem;margin-block:2rem}
+.opening-note-mobile{display:none}
+@media(max-width:899px){
+  .r-hero .fio,.r-hero .nota-abertura{display:none}
+  .opening-note-mobile{display:block;position:relative;z-index:1;margin:20px 22px;padding-left:14px;border-left:2px solid currentColor}
+  .opening-note-mobile p{margin:0;font:italic 20px/1.45 var(--serif)}
+  .opening-note-mobile small{display:block;margin-top:6px}
+}
 
 /* Abertura do artigo mais curta no celular: primeiro parágrafo mais perto */
 @media (max-width:820px){

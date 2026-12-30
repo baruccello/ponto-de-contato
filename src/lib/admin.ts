@@ -33,7 +33,7 @@ export async function getFull(id: string) {
   const [x, y] = String(r.cover_focus || '50% 45%').split(' ').map(v => parseInt(v) || 50);
   const media = (await one<{ value: Media }>('select value from app_setting where key=$1', ['media:' + id]))?.value || {};
   return {
-    cut: media.cut || '', audio: media.audio || '', audioDur: media.dur || 0, audioSize: media.size || 0,
+    openingNote: media.openingNote || '', noteAuthor: media.noteAuthor || '', cut: media.cut || '', audio: media.audio || '', audioDur: media.dur || 0, audioSize: media.size || 0,
     id: r.id, title: r.title, synopsis: r.synopsis, theme: r.theme, type: r.type, cover: r.cover_url, focus: [x, y], color: r.color, palette: r.palette || [],
     authors: r.authors || [], date: r.published_at ? isoDate(r.published_at) : '', access: r.access, gate: r.gate, html: r.body_html, notes: r.notes || {}, refs: r.refs || [],
     status: r.status, bg: (await one<{ value: any }>('select value from app_setting where key=$1', ['bg:' + id]))?.value?.url || '', versions: vs.map(v => v.snapshot)
@@ -97,17 +97,17 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
     }
     // histórico: o que o editor mandou (até 10), mais o instante deste salvamento
     const vs = (Array.isArray(b.versions) ? b.versions : []).slice(0, 9).map((v: any) => ({
-      t: clean(v.t, 10), reason: clean(v.reason, 60), title: clean(v.title, 200), synopsis: clean(v.synopsis, 180), html: sanitizeBody(String(v.html || '')), color: hexOk(v.color) ? v.color : '',
+      t: clean(v.t, 10), reason: clean(v.reason, 60), openingNote: clean(v.openingNote, 320), noteAuthor: clean(v.noteAuthor, 120), title: clean(v.title, 200), synopsis: clean(v.synopsis, 180), html: sanitizeBody(String(v.html || '')), color: hexOk(v.color) ? v.color : '',
       notes: Object.fromEntries(Object.entries(v.notes || {}).map(([k, x]) => [k, sanitizeInline(String(x))])), refs: (Array.isArray(v.refs) ? v.refs : []).map((r: any) => sanitizeInline(String(r)))
     }));
     const now = new Date().toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
-    const head = { t: now, reason: finalStatus === 'publicado' && status === 'publicado' ? 'Publicado' : 'Salvo', title, synopsis, html, color, notes, refs };
+    const head = { t: now, reason: finalStatus === 'publicado' && status === 'publicado' ? 'Publicado' : 'Salvo', openingNote: clean(b.openingNote, 320), noteAuthor: clean(b.noteAuthor, 120), title, synopsis, html, color, notes, refs };
     await c.query('delete from app_article_version where article_id=$1', [rid]);
     for (const v of [head, ...vs].reverse()) await c.query('insert into app_article_version (article_id, snapshot, reason) values ($1,$2::jsonb,$3)', [rid, JSON.stringify(v), v.reason]);
     await c.query(`insert into app_setting (key,value) values ($1,$2::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now()`, ['bg:' + rid, JSON.stringify({ url: safeUrl(b.bg) })]);
     const count = (v: any, max: number) => Math.max(0, Math.min(max, Math.round(+v || 0)));
     const audio = safeUrl(b.audio);
-    const media: Media = { ...(isCut(b.cut) ? { cut: b.cut } : {}), ...(audio ? { audio, dur: count(b.audioDur, 36000), size: count(b.audioSize, 500_000_000) } : {}) };
+    const media: Media = { openingNote: clean(b.openingNote, 320), noteAuthor: clean(b.noteAuthor, 120), ...(isCut(b.cut) ? { cut: b.cut } : {}), ...(audio ? { audio, dur: count(b.audioDur, 36000), size: count(b.audioSize, 500_000_000) } : {}) };
     await c.query(`insert into app_setting (key,value) values ($1,$2::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now()`, ['media:' + rid, JSON.stringify(media)]);
     await c.query('commit');
     return { id: rid!, slug, status: finalStatus };

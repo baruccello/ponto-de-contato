@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export type SubLabels = {
@@ -22,18 +22,30 @@ const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 declare global { interface Window { turnstile?: any } }
 
 function useTurnstile(ref: React.RefObject<HTMLDivElement | null>, onToken: (t: string) => void) {
+  const widget = useRef<string | null>(null);
   useEffect(() => {
     if (!SITE_KEY || !ref.current) return;
-    let id: any, cancelled = false;
-    const mount = () => { if (cancelled || !window.turnstile || !ref.current) return; id = window.turnstile.render(ref.current, { sitekey: SITE_KEY, callback: onToken, 'expired-callback': () => onToken(''), appearance: 'interaction-only' }); };
+    let script: HTMLScriptElement | null = null;
+    let cancelled = false;
+    const mount = () => { if (cancelled || !window.turnstile || !ref.current) return; widget.current = window.turnstile.render(ref.current, { sitekey: SITE_KEY, callback: onToken, 'expired-callback': () => onToken(''), appearance: 'interaction-only' }); };
     if (window.turnstile) mount();
     else {
       let s = document.getElementById('cf-turnstile') as HTMLScriptElement | null;
       if (!s) { s = document.createElement('script'); s.id = 'cf-turnstile'; s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; document.head.appendChild(s); }
-      s.addEventListener('load', mount);
+      script = s;
+      s.addEventListener('load', mount, { once: true });
     }
-    return () => { cancelled = true; try { if (id != null) window.turnstile?.remove(id); } catch {} };
+    return () => {
+      cancelled = true;
+      script?.removeEventListener('load', mount);
+      if (widget.current != null) window.turnstile?.remove(widget.current);
+      widget.current = null;
+    };
   }, [ref, onToken]);
+  return () => {
+    onToken('');
+    if (widget.current != null) window.turnstile?.reset(widget.current);
+  };
 }
 
 function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate' | 'home'; btn: string; L: SubLabels; ctx: Ctx; onDone: (dup: boolean) => void }) {
@@ -43,7 +55,8 @@ function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate' | 'home';
   const [wa, setWa] = useState('');
   const token = useRef('');
   const ts = useRef<HTMLDivElement>(null);
-  useTurnstile(ts, t => { token.current = t; });
+  const onToken = useCallback((value: string) => { token.current = value; }, []);
+  const resetChallenge = useTurnstile(ts, onToken);
   const hp = useRef<HTMLInputElement>(null), email = useRef<HTMLInputElement>(null), ok = useRef<HTMLInputElement>(null);
 
   async function submit(e: React.FormEvent) {
@@ -60,9 +73,9 @@ function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate' | 'home';
         body: JSON.stringify({ email: em, whatsapp: digits, consent: true, consentText: L.gconsent, origin: kind === 'gate' ? 'Muro' : kind === 'home' ? 'Página principal' : 'Caixa pequena', theme: ctx.theme, article: ctx.article, site: hp.current!.value, token: token.current })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setErr(data.error || 'Não foi possível concluir agora. Tente de novo em instantes.'); setBusy(false); return; }
+      if (!res.ok) { resetChallenge(); setErr(data.error || 'Não foi possível concluir agora. Tente de novo em instantes.'); setBusy(false); return; }
       onDone(!!data.duplicate);
-    } catch { setErr('Sem conexão. Tente de novo.'); setBusy(false); }
+    } catch { resetChallenge(); setErr('Sem conexão. Tente de novo.'); setBusy(false); }
   }
 
   const waLabel = <>{L.fwa}{L.waReq ? '' : <> <i>({L.fopt})</i></>}</>;
@@ -70,6 +83,7 @@ function SubForm({ kind, btn, L, ctx, onDone }: { kind: 'box' | 'gate' | 'home';
     <form className={`sub-form${open ? ' is-open' : ''}`} data-sub={kind} noValidate onSubmit={submit} onFocus={() => setOpen(true)}>
       <label className="sub-f"><span>{L.femail}</span><input ref={email} type="email" name="email" autoComplete="email" inputMode="email" spellCheck={false} placeholder="seu@email.com" onChange={() => setErr('')} /></label>
       <label className="sub-hp" aria-hidden="true">Não preencha este campo <input ref={hp} type="text" name="site" tabIndex={-1} autoComplete="off" /></label>
+      <label className="sub-f sub-more"><span>{waLabel}</span><input type="tel" autoComplete="tel-national" value={wa} onChange={e => setWa(maskWa(e.target.value))} /></label>
       <label className="sub-c sub-more"><input ref={ok} type="checkbox" name="ok" onChange={() => setErr('')} /><span>{L.gconsent} <a href="/privacidade" className="sub-pl" target="_blank">{L.privacy}</a></span></label>
       {SITE_KEY ? <div ref={ts} className="sub-more" /> : null}
       <p className="sub-err" role="alert">{err}</p>

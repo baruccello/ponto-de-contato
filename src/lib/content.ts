@@ -1,6 +1,6 @@
+import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { q, one } from './db';
-import { readMin } from './html';
 import { CUTS, type Cut, type Media } from './media';
 
 export type Author = { name: string; role: 'autor' | 'original' | 'tradutor'; bio?: string; photo?: string; credit?: string; link?: string; member?: string };
@@ -8,67 +8,89 @@ export type Theme = { slug: string; name: string; color: string; position: numbe
 export type Article = {
   id: string; slug: string; theme: string; type: string; title: string; synopsis: string; bodyHtml: string;
   notes: Record<string, string>; refs: string[]; coverUrl: string; coverFocus: string; color: string; palette: string[];
-  authors: Author[]; bgUrl?: string; cut: Cut; audio: string; audioDur: number; audioSize: number; access: string; gate: 'auto' | 'sempre' | 'nunca'; status: string; publishedAt: Date | null; updatedAt: Date; min: number;
+  authors: Author[]; bgUrl?: string; openingNote?: string; noteAuthor?: string; cut: Cut; audio: string; audioDur: number; audioSize: number; access: string; gate: 'auto' | 'sempre' | 'nunca'; status: string; publishedAt: Date | null; updatedAt: Date; min: number;
 };
 
-const map = (r: any): Article => ({
-  id: r.id, slug: r.slug, theme: r.theme, type: r.type, title: r.title, synopsis: r.synopsis, bodyHtml: r.body_html,
-  notes: r.notes || {}, refs: r.refs || [], coverUrl: r.cover_url, coverFocus: r.cover_focus, color: r.color, palette: r.palette || [],
-  authors: r.authors || [], access: r.access, gate: r.gate, status: r.status, publishedAt: r.published_at, updatedAt: r.updated_at,
-  min: r.body_html != null ? readMin(r.body_html) : Math.max(1, Math.round((r.words || 0) / 200)), cut: 'tl', audio: '', audioDur: 0, audioSize: 0
-});
+export type ArticleSummary = Pick<Article, 'id' | 'slug' | 'theme' | 'type' | 'title' | 'synopsis' |
+  'coverUrl' | 'coverFocus' | 'color' | 'authors' | 'publishedAt' | 'updatedAt' |
+  'min' | 'cut' | 'audio' | 'audioDur' | 'audioSize'>;
 
-/** Áudio e corte da foto de cada artigo. Ficam em app_setting para não exigir mudança no banco. */
-const getMedia = cache(async (): Promise<Map<string, Media>> =>
-  new Map((await q(`select key, value from app_setting where key like 'media:%'`)).map((r: any) => [String(r.key).slice(6), r.value as Media])));
+function summary(r: any): ArticleSummary {
+  const media: Media = r.media || {};
+  return {
+    id: r.id, slug: r.slug, theme: r.theme, type: r.type, title: r.title, synopsis: r.synopsis,
+    coverUrl: r.cover_url, coverFocus: r.cover_focus, color: r.color, authors: r.authors || [],
+    publishedAt: r.published_at, updatedAt: r.updated_at, min: r.reading_minutes,
+    cut: media.cut || CUTS[Number(r.position || 0) % CUTS.length], audio: media.audio || '',
+    audioDur: media.dur || 0, audioSize: media.size || 0
+  };
+}
 
-export const getThemes = cache(async (): Promise<Theme[]> =>
-  (await q('select slug,name,color,position from app_theme order by position')).map(r => ({ slug: r.slug, name: r.name, color: r.slug==='filosofia' && r.color?.toLowerCase()==='#777d61' ? '#5c6248' : r.color, position: r.position })));
+function fullArticle(r: any): Article {
+  return { ...summary(r), bodyHtml: r.body_html, notes: r.notes || {}, refs: r.refs || [],
+    palette: r.palette || [], access: r.access, gate: r.gate, status: r.status, bgUrl: r.background || '',
+    openingNote: r.media?.openingNote, noteAuthor: r.media?.noteAuthor };
+}
+
+export const getThemes = cache(unstable_cache(async (): Promise<Theme[]> =>
+  (await q('select slug,name,color,position from app_theme order by position')).map(r => ({ slug: r.slug, name: r.name, color: r.slug==='filosofia' && r.color?.toLowerCase()==='#777d61' ? '#5c6248' : r.color, position: r.position })), ['public-themes'], { tags: ['public-themes'], revalidate: 300 }));
 
 export const getTypes = cache(async (): Promise<string[]> => { const t = (await q('select name from app_type order by position, name')).map(r => r.name); return t.includes('Episódio') ? t : [...t, 'Episódio']; });
 
-/** Todos os publicados, do mais novo ao mais antigo, já com áudio e corte. */
-const listAll = cache(async (): Promise<Article[]> => {
-  const [rows, media] = await Promise.all([
-    // lista leve: sem o corpo dos artigos, só a contagem de palavras para o tempo de leitura
-    q(`select id, slug, theme, type, title, synopsis, notes, refs, cover_url, cover_focus, color, palette, authors, access, gate, status, published_at, updated_at,
-       coalesce(array_length(regexp_split_to_array(trim(regexp_replace(regexp_replace(body_html, '<figure[\\s\\S]*?</figure>', ' ', 'gi'), '<[^>]+>', ' ', 'g')), '\\s+'), 1), 0) as words
-       from app_article where status='publicado' and (published_at is null or published_at <= now()) order by published_at desc nulls last`),
-    getMedia()
-  ]);
-  return rows.map((r: any, i: number) => {
-    const a = map(r), m = media.get(a.id);
-    // sem escolha no admin, os cortes se revezam na ordem de publicação:
-    // artigos vizinhos ficam diferentes e um artigo novo não muda o corte dos antigos
-    a.cut = m?.cut || CUTS[(rows.length - 1 - i) % CUTS.length];
-    a.audio = m?.audio || ''; a.audioDur = m?.dur || 0; a.audioSize = m?.size || 0;
-    return a;
-  });
-});
+const published = "status='publicado' and (published_at is null or published_at <= now())";
+const ordering = "published_at desc nulls last, id desc";
+const summaryColumns = `a.id, a.slug, a.title, a.theme, a.type, a.synopsis, a.cover_url, a.cover_focus,
+  a.color, a.authors, a.published_at, a.updated_at, a.reading_minutes`;
+const mediaJoin = "left join app_setting m on m.key = 'media:' || a.id::text";
 
-export const listPublished = cache(async (theme?: string): Promise<Article[]> => {
-  const all = await listAll();
-  return theme ? all.filter(a => a.theme === theme) : all;
-});
+// A posição global define o corte de capas antigas sem escolha manual.
+// Apenas ids e datas entram na ordenação, mesmo quando há textos extensos.
+const positions = `select id, row_number() over (order by published_at asc nulls first, id) - 1 as position
+  from app_article where ${published}`;
 
-/** Artigos com narração, do mais novo ao mais antigo. */
-export const listAudio = cache(async (): Promise<Article[]> => (await listAll()).filter(a => a.audio));
+async function summaries(theme?: string, limit?: number, offset = 0, audioOnly = false) {
+  const rows = await q(`select ${summaryColumns}, p.position, m.value as media
+    from app_article a join (${positions}) p on p.id=a.id ${mediaJoin}
+    where ($1::text is null or theme=$1) ${audioOnly ? "and coalesce(m.value->>'audio','') <> ''" : ''}
+    order by ${ordering} limit $2 offset $3`, [theme ?? null, limit ?? null, offset]);
+  return rows.map(summary);
+}
+
+export const listPublished = cache((theme?: string, limit?: number, offset = 0) => summaries(theme, limit, offset));
+export const listAudio = cache((limit?: number) => summaries(undefined, limit, 0, true));
+export const hasAudio = cache(async () => !!(await one(`select 1 from app_article a
+  join app_setting m on m.key = 'media:' || a.id::text where ${published} and coalesce(m.value->>'audio','') <> '' limit 1`)));
 
 export const getPublishedBySlug = cache(async (slug: string): Promise<Article | null> => {
-  // consulta direta pelo endereço: só o artigo pedido traz o texto integral
-  const [r, media] = await Promise.all([
-    one(`select * from app_article where slug=$1 and status='publicado' and (published_at is null or published_at <= now())`, [slug]),
-    getMedia()
-  ]);
-  if (!r) return null;
-  const a = map(r), m = media.get(a.id);
-  a.cut = m?.cut || 'tl'; a.audio = m?.audio || ''; a.audioDur = m?.dur || 0; a.audioSize = m?.size || 0;
-  return { ...a, bgUrl: (await getSetting<{ url: string }>('bg:' + a.id, { url: '' })).url || '' };
+  const r = await one(`select ${summaryColumns}, a.notes, a.refs, a.body_html, a.palette, a.access, a.status, a.gate,
+    m.value as media, bg.value->>'url' as background,
+    case when m.value->>'cut' is null then (
+      select count(*) from app_article older where ${published}
+      and (coalesce(older.published_at, '-infinity'), older.id) < (coalesce(a.published_at, '-infinity'), a.id)
+    ) end as position
+    from app_article a ${mediaJoin} left join app_setting bg on bg.key = 'bg:' || a.id::text
+    where a.slug=$1 and ${published}`, [slug]);
+  return r ? fullArticle(r) : null;
 });
+
+export async function suggestedArticle(article: Article) {
+  // O mais antigo remete ao mais recente. Datas iguais têm desempate estável por id.
+  const r = await one(`with ordered as (
+    select id, lead(id) over (order by ${ordering}) as next_id from app_article where ${published}
+  ), neighbor as (select next_id from ordered where id::text=$1)
+  select ${summaryColumns}, a.id=(select next_id from neighbor) as previous
+  from app_article a where a.id=coalesce((select next_id from neighbor),
+    (select id from app_article where ${published} order by ${ordering} limit 1)) and a.id::text<>$1`, [article.id]);
+  return r ? { article: summary(r), previous: !!r.previous } : null;
+}
+
+export const publishedCounts = cache(async () => Object.fromEntries(
+  (await q(`select theme, count(*)::integer as total from app_article where ${published} group by theme`))
+    .map(r => [r.theme, Number(r.total)])) as Record<string, number>);
 
 export const getArticleAny = async (id: string): Promise<Article | null> => {
   const r = await one('select * from app_article where id=$1', [id]);
-  return r ? map(r) : null;
+  return r ? fullArticle(r) : null;
 };
 
 export const getSetting = cache(async <T = any>(key: string, fallback: T): Promise<T> => {

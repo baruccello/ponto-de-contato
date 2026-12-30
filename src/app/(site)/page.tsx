@@ -13,7 +13,7 @@ import { hexToRgb, inkFor } from '@/lib/colors';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [T, themes, all, cfg, narrated] = await Promise.all([getT(), getThemes(), listPublished(), getSubscribeCfg(), listAudio()]);
+  const [T, themes, all, cfg, narrated] = await Promise.all([getT(), getThemes(), listPublished(undefined, 4), getSubscribeCfg(), listAudio(3)]);
   const feature = all[0];
   if (!feature) return <SitePage><div className="shell" style={{ padding: '120px 0' }}><h1 style={{ fontFamily: 'var(--serif)', fontWeight: 300, fontSize: 48 }}>{T('i-latest')}</h1><p style={{ marginTop: 16 }}>Ainda não há artigos publicados.</p></div></SitePage>;
   const th = Object.fromEntries(themes.map(t => [t.slug, t]));
@@ -33,9 +33,9 @@ export default async function Home() {
             <p className="kicker"><span className="pill">{feature.type}</span><span className="pill">{th[feature.theme]?.name}</span><span className="time"><Icon name="clock" />{feature.min} {T('min')}</span>{feature.audio ? <span className="ia-mark" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade"><svg className="a11y-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v-7H7v-.5A5 5 0 0 1 17 9.5V10h-2v7h1a3 3 0 0 0 3-3v-4a7 7 0 0 0-7-7z"/></svg></span> : null}</p>
             <h1 id="feature-title" data-size={titleSize(feature.title)}><Link prefetch className="title-link" href={articleHref(feature)}>{feature.title}</Link></h1>
             <p className="synopsis">{feature.synopsis}</p>
-            <Link prefetch className="go hero-go" href={articleHref(feature)}>{T('i-go')}<Icon name="arrow" /></Link>
+            <Link className="feature-cta" href={articleHref(feature)}>{T('i-go')}<Icon name="arrow" /></Link>
             <div className="meta">
-              <div className="meta-by" id="feature-by"><Ava p={main} /><span>{T('by')} {main ? main.name : T('noauthor')}{tr ? `, ${T('trans')} ${tr.name}` : ''}<small>{fmtDate(feature.publishedAt, T)}</small></span></div>
+              <div className="meta-by" id="feature-by"><Ava p={main} /><span>{main ? T('by') + ' ' + main.name : ''}{tr ? `, ${T('trans')} ${tr.name}` : ''}<small>{fmtDate(feature.publishedAt, T)}</small></span></div>
             </div>
           </div>
         </article>

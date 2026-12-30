@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { listAudio, type Theme } from '@/lib/content';
+import { hasAudio, type Theme } from '@/lib/content';
 import type { T } from '@/lib/texts';
 import { Icon } from './ui';
 import { NavLinks } from './NavLinks';
 
 /** `current`: tema do artigo aberto, marcado no menu durante a leitura. */
 export async function SiteHeader({ themes, T, current }: { themes: Theme[]; T: T; current?: string }) {
-  const listen = (await listAudio()).length > 0;
+  const listen = await hasAudio();
   return (
     <header className="shell">
       <div className="header-inner">
@@ -27,7 +27,7 @@ export async function SiteHeader({ themes, T, current }: { themes: Theme[]; T: T
 }
 
 export async function SiteFooter({ themes, T, contact }: { themes: Theme[]; T: T; contact: string }) {
-  const listen = (await listAudio()).length > 0;
+  const listen = await hasAudio();
   return (
     <footer className="shell" id="site-footer">
       <div className="foot-main">

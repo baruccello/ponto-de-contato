@@ -5,10 +5,10 @@ import { Byline, Icon, fmtDate, articleHref, titleSize } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
 import { ListenButton } from '@/components/Player';
-
+import { FioNota } from '@/components/FioNota';
 import { ShareButton } from '@/components/Share';
 import { toTrack } from '@/lib/track';
-import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
+import { getThemes, getSubscribeCfg, suggestedArticle, getContact, type Article } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { hexToRgb, inkFor, readable } from '@/lib/colors';
 import { renderBody, splitAt, stripTags, wordsIn } from '@/lib/html';
@@ -23,7 +23,6 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
   const subscriber = preview || validSubToken(ck.get(SUB_COOKIE)?.value);
   const crawler = isCrawler(hd.get('user-agent'));
   const full = renderBody(a.bodyHtml, a.notes);
-  full.html = full.html.replace(/na foto abaixo/gi, 'na foto acima');
   const total = wordsIn(a.bodyHtml);
   let mode: 'gate' | 'mid' | 'end' = (a.gate === 'sempre' || (a.gate !== 'nunca' && total >= cfg.long)) ? 'gate' : total < cfg.short ? 'end' : 'mid';
   const blocked = mode === 'gate' && !subscriber && !crawler;
@@ -39,18 +38,19 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
   const ctx = { theme: a.theme, article: a.title };
   // sugestão do fim: o artigo publicado imediatamente antes deste, de qualquer tema.
   // O mais antigo de todos não tem anterior: nele, a sugestão é o mais recente do site.
-  const all = await listPublished();
-  const idx = all.findIndex(x => x.id === a.id);
-  const previous = idx >= 0 ? all[idx + 1] : all[0];
-  const suggestion = previous || (all[0]?.id !== a.id ? all[0] : null) || null;
+  const next = blocked ? null : await suggestedArticle(a);
+  const suggestion = next?.article;
+  const previous = next?.previous;
   const suggestionTheme = suggestion ? themes.find(t => t.slug === suggestion.theme)?.name : '';
   const showTail = !blocked;
   const base = (process.env.BETTER_AUTH_URL || '').replace(/\/$/, '');
   const authors = (a.authors || []).filter(p => p.role !== 'tradutor');
 
+  const cover = a.coverUrl && URL.canParse(a.coverUrl, base || 'http://localhost:3000')
+    ? new URL(a.coverUrl, base || 'http://localhost:3000').href : undefined;
   const ld: any = {
     '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.synopsis,
-    image: a.coverUrl ? [base + a.coverUrl] : undefined, datePublished: a.publishedAt?.toISOString(), dateModified: a.updatedAt.toISOString(),
+    image: cover ? [cover] : undefined, datePublished: a.publishedAt?.toISOString(), dateModified: a.updatedAt.toISOString(),
     author: authors.map(p => ({ '@type': 'Person', name: p.name })), inLanguage: 'pt-BR',
     mainEntityOfPage: base + articleHref(a), isPartOf: { '@type': 'WebSite', name: 'Ponto de Contato', url: base || undefined },
     ...(mode === 'gate' ? { isAccessibleForFree: false, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.prose' } } : { isAccessibleForFree: true })
@@ -65,16 +65,19 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
           <div className="r-intro">
             <p className="crumbs"><Link className="crumb-home" href="/"><Icon name="left" />Voltar ao início</Link><span className="crumb-theme"><span aria-hidden="true">/</span><Link href={`/${a.theme}`}>{theme?.name}</Link></span></p>
             <span className="r-type"><i aria-hidden="true" />{a.type}</span>
-            <div className="abertura-grade"><div className="abertura-coluna"><h1 tabIndex={-1} data-size={titleSize(a.title)}>{a.title}</h1>
+            <div className={a.openingNote ? 'abertura-grade' : undefined}><div className="abertura-coluna"><h1 tabIndex={-1} data-size={titleSize(a.title)}>{a.title}</h1>
             <p className="lede">{a.synopsis}</p>
             <div className="r-credit">
               <Byline a={a} T={T} />
               <p className="r-meta"><span><Icon name="calendar" />{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span><Icon name="clock" />{a.min} {T('minread')}</span></p>
             </div>
-            {a.audio ? <ListenButton track={toTrack(a, theme?.name || '', color)} /> : null}</div>{/* FioNota entra quando houver nota real do artigo, com campo próprio no admin */}</div>
+            {a.audio ? <ListenButton track={toTrack(a, theme?.name || '', color)} /> : null}</div>{a.openingNote && <FioNota nota={a.openingNote} autor={a.noteAuthor || ''} />}</div>
           </div>
         <figure className="r-cover" data-cut={a.cut} style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt={a.title} /><div className="r-light" aria-hidden="true" /></figure>
         </div>
+        {a.openingNote && <aside className="opening-note-mobile" aria-label="Nota de abertura">
+          <p>{a.openingNote}</p>{a.noteAuthor && <small>{a.noteAuthor}</small>}
+        </aside>}
         <div className="r-wash" aria-hidden="true" />
         <figure className="r-bg" aria-hidden="true" style={{ ['--focus' as any]: a.bgUrl ? '50% 50%' : (a.coverFocus || '50% 45%') }}><img src={a.bgUrl || a.coverUrl} alt="" /></figure>
         <div className="r-body" id="conteudo" tabIndex={-1}>

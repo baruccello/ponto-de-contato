@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { q, one } from '@/lib/db';
@@ -254,7 +255,14 @@ async function handle(req: Request, seg: string[]) {
 }
 
 async function run(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
-  try { return await handle(req, (await ctx.params).path); }
+  try {
+    const { path } = await ctx.params;
+    const response = await handle(req, path);
+    if (response.ok && req.method !== 'GET' && ['texts', 'themes'].includes(path[0])) {
+      revalidateTag('public-' + path[0], { expire: 0 });
+    }
+    return response;
+  }
   catch (e: any) {
     if (e instanceof HttpError) return NextResponse.json({ ok: false, error: e.message }, { status: e.status });
     console.error('[admin api]', e);

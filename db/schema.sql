@@ -90,3 +90,25 @@ create table if not exists app_rate (
 -- Busca sem acento (a extensão unaccent não é necessária)
 create or replace function unaccent_lite(t text) returns text language sql immutable as
 $$ select translate(lower(t), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn') $$;
+
+-- Calculado ao gravar o texto, inclusive para artigos anteriores à migração.
+alter table app_article add column if not exists reading_minutes integer generated always as (
+  greatest(1, round(cardinality(regexp_split_to_array(
+    trim(regexp_replace(regexp_replace(regexp_replace(body_html, '<figure.*?</figure>', ' ', 'gi'), '<[^>]+>', ' ', 'g'), '[[:space:]]+', ' ', 'g')),
+    ' '
+  )) / 200.0)::integer)
+) stored;
+
+-- Preserva a busca por trechos, inclusive com acentos e dentro de uma palavra.
+alter table app_article add column if not exists search_body text generated always as (
+  unaccent_lite(regexp_replace(body_html, '<[^>]+>', ' ', 'g'))
+) stored;
+
+-- Aproveita pg_trgm quando o banco já fornece a extensão.
+do $$
+begin
+  if exists (select 1 from pg_extension where extname='pg_trgm') then
+    create index if not exists app_article_search_body_trgm on app_article using gin
+      (search_body gin_trgm_ops) where status='publicado';
+  end if;
+end $$;

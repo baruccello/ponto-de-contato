@@ -383,12 +383,12 @@ export function mountAdmin(env0) {
 
   const cleanClone = o => JSON.parse(JSON.stringify(o));
   function newDraft() {
-    return { id: null, isNew: true, cut: '', audio: '', audioDur: 0, audioSize: 0, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', bg: '', focus: [50, 45], color: TCOL[Object.keys(THEMES)[0]] || '', palette: [],
+    return { id: null, isNew: true, openingNote: '', noteAuthor: '', cut: '', audio: '', audioDur: 0, audioSize: 0, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', bg: '', focus: [50, 45], color: TCOL[Object.keys(THEMES)[0]] || '', palette: [],
       authors: [{ name: A.user.name, role: 'autor', bio: A.bio || '', photo: A.photo || '', credit: A.photoCredit || '', member: A.user.id }], date: '', access: 'publico', gate: 'auto', html: '', notes: {}, refs: [], versions: [], saved: '', status: 'rascunho' };
   }
   async function loadArticle(id) {
     const { article: a } = await aapi('articles/' + id);
-    return { id: a.id, isNew: false, cut: a.cut || '', audio: a.audio || '', audioDur: a.audioDur || 0, audioSize: a.audioSize || 0, title: a.title, synopsis: a.synopsis, slug: a.theme, type: a.type, cover: a.cover || '', bg: a.bg || '', focus: a.focus || [50, 45], color: a.color || TCOL[a.theme] || '', colorTouched: !!a.color, palette: a.palette || [],
+    return { id: a.id, isNew: false, openingNote: a.openingNote || '', noteAuthor: a.noteAuthor || '', cut: a.cut || '', audio: a.audio || '', audioDur: a.audioDur || 0, audioSize: a.audioSize || 0, title: a.title, synopsis: a.synopsis, slug: a.theme, type: a.type, cover: a.cover || '', bg: a.bg || '', focus: a.focus || [50, 45], color: a.color || TCOL[a.theme] || '', colorTouched: !!a.color, palette: a.palette || [],
       authors: cleanClone(a.authors || []), date: a.date || '', access: a.access || 'publico', gate: a.gate || 'auto', html: a.html || '', notes: a.notes || {}, refs: (a.refs || []).slice(), versions: a.versions || [], saved: '', status: a.status };
   }
   const normalizeBody = el => {
@@ -452,15 +452,15 @@ export function mountAdmin(env0) {
   /** Cópia deste aparelho mais nova do que o site: oferece, nunca troca sozinha. */
   function offerLocal() {
     const c = localRead(E); if (!c || !c.doc || E.rev) return;
-    if (c.doc.html === E.html && c.doc.title === E.title && c.doc.synopsis === E.synopsis) { localDrop(E); return; }
+    if (c.doc.html === E.html && c.doc.title === E.title && c.doc.synopsis === E.synopsis && (c.doc.openingNote || '') === E.openingNote && (c.doc.noteAuthor || '') === E.noteAuthor) { localDrop(E); return; }
     const at = new Date(c.at).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '');
     $('#e-note').innerHTML = `<div class="e-note" role="status"><p>Há mudanças de ${at} guardadas neste aparelho que não foram para o site.</p><button type="button" class="e-btn" data-e="local-use">Recuperar</button><button type="button" class="p-act" data-e="local-drop">Descartar</button></div>`;
   }
 
   function snapshot(reason) {
-    const s = { t: clock(), reason, title: E.title, synopsis: E.synopsis, html: bodyEl().innerHTML, color: E.color, notes: cleanClone(E.notes), refs: E.refs.slice() };
+    const s = { t: clock(), reason, openingNote: E.openingNote, noteAuthor: E.noteAuthor, title: E.title, synopsis: E.synopsis, html: bodyEl().innerHTML, color: E.color, notes: cleanClone(E.notes), refs: E.refs.slice() };
     const last = E.versions[0];
-    if (last && last.html === s.html && last.title === s.title && last.synopsis === s.synopsis) return;
+    if (last && last.html === s.html && last.title === s.title && last.synopsis === s.synopsis && (last.openingNote || '') === s.openingNote && (last.noteAuthor || '') === s.noteAuthor) return;
     // pausas próximas atualizam a mesma versão: as 10 guardadas passam a cobrir o trabalho todo, não só o último minuto
     s.at = Date.now();
     if (last && reason === AUTO && last.reason === AUTO && last.from && s.at - last.from < 300000) { E.versions[0] = { ...s, from: last.from }; return; }
@@ -515,6 +515,8 @@ export function mountAdmin(env0) {
       <div class="a-field"><span class="a-lab">Tema</span><div class="e-themes">${Object.entries(THEMES).map(([s, t]) => `<button type="button" class="e-theme${E.slug === s ? ' on' : ''}" data-theme="${s}"><i style="background:${TCOL[s]}"></i>${t.name}</button>`).join('')}</div>
         <details class="e-more"><summary>Criar outro tema</summary><span class="f-newtype e-newtheme"><input id="e-newtheme" type="text" placeholder="+ Adicionar novo" maxlength="40" aria-label="Nome do novo tema"><input id="e-newtheme-color" type="color" value="#285d5c" aria-label="Cor do novo tema"><button type="button" data-e="addtheme">Adicionar</button></span></details></div>
       <div class="a-field"><label for="e-tipo">Tipo</label><select id="e-tipo" data-ef="type">${TYPES.map(t => `<option${E.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="a-field"><label for="e-opening-note">Nota de abertura (opcional)</label><textarea id="e-opening-note" maxlength="320" data-ef="openingNote">${esc(E.openingNote || '')}</textarea></div>
+      <div class="a-field"><label for="e-note-author">Assinatura da nota</label><input id="e-note-author" maxlength="120" data-ef="noteAuthor" value="${esc(E.noteAuthor || '')}"></div>
       <div class="a-field"><span class="a-lab">Autoria</span><div id="s-authors"></div></div>
     </section>
     <section data-pane="imagem" role="tabpanel" aria-label="Imagem"><div id="s-cover"></div><hr class="e-hr"><p class="a-lab">Cor do artigo</p><div id="s-color"></div><hr class="e-hr"><p class="a-lab">Corte da foto</p><div id="s-cut"></div></section>
@@ -845,7 +847,7 @@ export function mountAdmin(env0) {
   function editorPayload(status) {
     const html = cleanHtml(), nids = [...bodyEl().querySelectorAll('.fn')].map(b => b.dataset.nid), notes = {};
     nids.forEach(n => { notes[n] = E.notes[n] || ''; });
-    return { status, title: E.title, synopsis: E.synopsis, theme: E.slug, type: E.type, cover: E.cover, bg: E.bg, cut: E.cut, audio: E.audio, audioDur: E.audioDur, audioSize: E.audioSize, focus: E.focus, color: E.color, palette: E.palette, authors: E.authors, date: E.date, gate: E.gate, access: E.access,
+    return { status, title: E.title, synopsis: E.synopsis, theme: E.slug, type: E.type, cover: E.cover, bg: E.bg, openingNote: E.openingNote, noteAuthor: E.noteAuthor, cut: E.cut, audio: E.audio, audioDur: E.audioDur, audioSize: E.audioSize, focus: E.focus, color: E.color, palette: E.palette, authors: E.authors, date: E.date, gate: E.gate, access: E.access,
       html, notes, refs: E.refs.filter(r => String(r).replace(/<[^>]+>/g, '').trim()), versions: E.versions };
   }
   const popError = msg => { const old = $('#e-pop'); if (old) old.remove(); $('#e-host').insertAdjacentHTML('beforeend', `<div class="e-pop" id="e-pop" role="alert"><strong>Não foi possível salvar</strong><p>${esc(msg)}</p><button type="button" class="p-act" data-e="closepop">Entendi</button></div>`); };
@@ -940,7 +942,7 @@ export function mountAdmin(env0) {
     }
     else if (k === 'addref') { E.refs.push(''); paintNotes(); const l = adminEl.querySelectorAll('[data-ref]'); l[l.length - 1].focus(); touch(); }
     else if (k === 'rmref') { E.refs.splice(+b.dataset.i, 1); paintNotes(); touch(); }
-    else if (k === 'restore') { const v = E.versions[+b.dataset.i]; E.title = v.title; E.synopsis = v.synopsis; E.html = v.html; E.color = v.color; E.notes = cleanClone(v.notes); E.refs = v.refs.slice(); const keep = E.versions; paintEditor(); E.versions = keep; touch(); }
+    else if (k === 'restore') { const v = E.versions[+b.dataset.i]; E.openingNote = v.openingNote || ''; E.noteAuthor = v.noteAuthor || ''; E.title = v.title; E.synopsis = v.synopsis; E.html = v.html; E.color = v.color; E.notes = cleanClone(v.notes); E.refs = v.refs.slice(); const keep = E.versions; paintEditor(); E.versions = keep; touch(); }
   });
   adminEl.addEventListener('input', ev => {
     if (A.step !== 'painel' || P.page !== 'editor') return;

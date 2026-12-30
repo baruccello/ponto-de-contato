@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const rows = await q(
     `select a.slug, a.title, a.authors, t.name as theme from app_article a join app_theme t on t.slug = a.theme
      where a.status = 'publicado' and (a.published_at is null or a.published_at <= now())
-       and (unaccent_lite(a.title) ilike unaccent_lite($1) or unaccent_lite(t.name) ilike unaccent_lite($1) or unaccent_lite(regexp_replace(a.body_html, '<[^>]+>', ' ', 'g')) ilike unaccent_lite($1))
+       and (unaccent_lite(a.title) ilike unaccent_lite($1) or unaccent_lite(t.name) ilike unaccent_lite($1) or a.search_body like unaccent_lite($1))
      order by a.published_at desc nulls last limit 20`, [like]);
   return NextResponse.json(rows.map(({ authors, ...r }: any) => {
     const main = authors?.length ? mainAuthor(authors) : null;

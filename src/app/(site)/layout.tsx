@@ -1,7 +1,7 @@
 import '../audio.css';
 import { SiteEffects } from '@/components/Effects';
 import { AudioDock } from '@/components/Player';
-import { getThemes, listPublished } from '@/lib/content';
+import { getThemes, listPublished, hasAudio } from '@/lib/content';
 import { getT } from '@/lib/texts';
 import { ThemeMode } from '@/components/ThemeMode';
 import { mainAuthor, shortName } from '@/components/ui';
@@ -9,7 +9,7 @@ import { mainAuthor, shortName } from '@/components/ui';
 export const dynamic = 'force-dynamic';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [themes, T, latest] = await Promise.all([getThemes(), getT(), listPublished()]);
+  const [themes, T, latest, listen] = await Promise.all([getThemes(), getT(), listPublished(undefined, 12), hasAudio()]);
   const names = Object.fromEntries(themes.map(t => [t.slug, t.name]));
   return (
     <>
@@ -33,7 +33,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 </div>
                 <div className="dialog-body" id="dialog-body" />
               </dialog>
-              <SiteEffects themes={themes.map(t => ({ slug: t.slug, name: t.name }))} latest={latest.slice(0, 12).map(a => ({ title: a.title, slug: a.slug, theme: names[a.theme] || '', by: a.authors.length ? shortName(mainAuthor(a.authors).name) : '', photo: a.authors.length ? mainAuthor(a.authors).photo || '' : '' }))} labels={{ about: T('h-about') }} listen={latest.some(a => a.audio)} />
+              <SiteEffects themes={themes.map(t => ({ slug: t.slug, name: t.name }))} latest={latest.slice(0, 12).map(a => ({ title: a.title, slug: a.slug, theme: names[a.theme] || '', by: a.authors.length ? shortName(mainAuthor(a.authors).name) : '', photo: a.authors.length ? mainAuthor(a.authors).photo || '' : '' }))} labels={{ about: T('h-about') }} listen={listen} />
               <AudioDock />
     </>
   );

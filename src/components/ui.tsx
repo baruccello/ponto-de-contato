@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Article, Author } from '@/lib/content';
+import type { ArticleSummary, Author } from '@/lib/content';
 import type { T } from '@/lib/texts';
 import { hexOk, hexToRgb, inkFor } from '@/lib/colors';
 
@@ -10,8 +10,7 @@ export const Icon = ({ name }: { name: 'arrow' | 'left' | 'right' | 'up' | 'down
 export const initial = (name: string) => (name.match(/\p{L}/u) || ['?'])[0].toUpperCase();
 
 export const Ava = ({ p }: { p?: Author | null }) =>
-  p ? <span className="ava" style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>{p.photo ? '' : initial(p.name)}</span>
-    : <span className="ava empty" aria-hidden="true" />;
+  p?.photo ? <span className="ava" aria-hidden="true" style={{ backgroundImage: `url(${p.photo})` }} /> : null;
 
 export function fmtDate(d: Date | string | null, T?: T) {
   if (!d) return T ? T('nodate') : 'Data a definir';
@@ -26,9 +25,9 @@ export const Who = ({ p }: { p: Author }) => (
   <button type="button" className="who" data-person={JSON.stringify({ name: p.name, role: p.role, bio: p.bio || '', photo: p.photo || '', credit: p.credit || '' })}>{p.name}</button>
 );
 
-export function Byline({ a, T }: { a: Article; T: T }) {
+export function Byline({ a, T }: { a: ArticleSummary; T: T }) {
   const list = a.authors || [];
-  if (!list.length) return <p className="r-by"><Ava /><span>{T('by')} <button type="button" className="who" data-person="">{T('noauthor')}</button></span></p>;
+  if (!list.length) return null;
   const main = mainAuthor(list), tr = translator(list, main);
   return <p className="r-by"><Ava p={main} /><span>{T('by')} <Who p={main} />{tr ? <>, {T('trans')} <Who p={tr} /></> : null}</span></p>;
 }
@@ -42,7 +41,7 @@ export function shortName(name: string) {
 }
 
 /** Autoria resumida: bolinha com a foto (ou a inicial) e o nome curto. Sem autor, não aparece. */
-export function ByMini({ a }: { a: Article }) {
+export function ByMini({ a }: { a: ArticleSummary }) {
   const list = a.authors || [];
   if (!list.length) return null;
   const main = mainAuthor(list);
@@ -52,7 +51,7 @@ export function ByMini({ a }: { a: Article }) {
 export const articleHref = (a: { slug: string }) => `/artigo/${a.slug}`;
 
 /** `themeColor` é a cor do tema, usada quando o artigo não tem cor própria. O texto fica claro ou escuro conforme o contraste. */
-export function Card({ a, pill, T, themeColor }: { a: Article; pill: string; T: T; themeColor?: string }) {
+export function Card({ a, pill, T, themeColor }: { a: ArticleSummary; pill: string; T: T; themeColor?: string }) {
   const color = [a.color, themeColor].find(c => c && hexOk(c)) || '#111111';
   return (
     <article className="card" data-cut={a.cut} style={{ ['--theme' as any]: color, ['--on-theme' as any]: inkFor(hexToRgb(color)) }}>
@@ -73,7 +72,7 @@ export function Card({ a, pill, T, themeColor }: { a: Article; pill: string; T: 
 /** Tamanho do título conforme o comprimento, para o texto longo não empurrar o resto para fora da tela. */
 export const titleSize = (title: string) => (title.length > 48 ? 'longo' : title.length > 28 ? 'medio' : 'curto');
 
-export function Entry({ a, T, pill }: { a: Article; T: T; pill?: string }) {
+export function Entry({ a, T, pill }: { a: ArticleSummary; T: T; pill?: string }) {
   return (
     <li>
       <Link href={articleHref(a)}>

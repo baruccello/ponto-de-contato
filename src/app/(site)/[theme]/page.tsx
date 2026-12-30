@@ -12,8 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ theme: string }> }): Promise<Metadata> {
   const { theme } = await params;
   const t = (await getThemes()).find(x => x.slug === theme);
-  if (!t) notFound(); // no metadata, antes do streaming, para responder 404 de verdade
-  return { title: t.name, alternates: { canonical: `/${t.slug}` } };
+  return t ? { title: t.name, alternates: { canonical: `/${t.slug}` } } : {};
 }
 
 export default async function ThemePage({ params }: { params: Promise<{ theme: string }> }) {
