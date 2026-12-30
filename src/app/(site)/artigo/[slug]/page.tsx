@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = await getPublishedBySlug((await params).slug);
-  if (!a) return {};
+  if (!a) notFound(); // no metadata, antes do streaming, para responder 404 de verdade
   const authors = (a.authors || []).filter(p => p.role !== 'tradutor').map(p => p.name);
   return {
     title: { absolute: a.title }, description: a.synopsis, alternates: { canonical: articleHref(a) },
