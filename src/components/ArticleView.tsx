@@ -5,6 +5,7 @@ import { Byline, Icon, fmtDate, articleHref, titleSize } from '@/components/ui';
 import { ReaderFx } from '@/components/Effects';
 import { SubBox, SubGate } from '@/components/Subscribe';
 import { ListenButton } from '@/components/Player';
+
 import { ShareButton } from '@/components/Share';
 import { toTrack } from '@/lib/track';
 import { getThemes, getSubscribeCfg, listPublished, getContact, type Article } from '@/lib/content';
@@ -64,13 +65,13 @@ export async function ArticleView({ a, preview = false }: { a: Article; preview?
           <div className="r-intro">
             <p className="crumbs"><Link className="crumb-home" href="/"><Icon name="left" />Voltar ao início</Link><span className="crumb-theme"><span aria-hidden="true">/</span><Link href={`/${a.theme}`}>{theme?.name}</Link></span></p>
             <span className="r-type"><i aria-hidden="true" />{a.type}</span>
-            <h1 tabIndex={-1} data-size={titleSize(a.title)}>{a.title}</h1>
+            <div className="abertura-grade"><div className="abertura-coluna"><h1 tabIndex={-1} data-size={titleSize(a.title)}>{a.title}</h1>
             <p className="lede">{a.synopsis}</p>
             <div className="r-credit">
               <Byline a={a} T={T} />
               <p className="r-meta"><span><Icon name="calendar" />{a.publishedAt ? fmtDate(a.publishedAt, T) : T('nodate')}</span>{a.publishedAt && a.updatedAt.getTime() - a.publishedAt.getTime() > 86400000 ? <span>Atualizado em {fmtDate(a.updatedAt, T)}</span> : null}<span><Icon name="clock" />{a.min} {T('minread')}</span></p>
             </div>
-            {a.audio ? <ListenButton track={toTrack(a, theme?.name || '', color)} /> : null}
+            {a.audio ? <ListenButton track={toTrack(a, theme?.name || '', color)} /> : null}</div>{/* FioNota entra quando houver nota real do artigo, com campo próprio no admin */}</div>
           </div>
         <figure className="r-cover" data-cut={a.cut} style={{ ['--focus' as any]: a.coverFocus || '50% 45%' }}><img src={a.coverUrl} alt={a.title} /><div className="r-light" aria-hidden="true" /></figure>
         </div>

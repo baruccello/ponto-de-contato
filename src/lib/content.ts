@@ -15,7 +15,7 @@ const map = (r: any): Article => ({
   id: r.id, slug: r.slug, theme: r.theme, type: r.type, title: r.title, synopsis: r.synopsis, bodyHtml: r.body_html,
   notes: r.notes || {}, refs: r.refs || [], coverUrl: r.cover_url, coverFocus: r.cover_focus, color: r.color, palette: r.palette || [],
   authors: r.authors || [], access: r.access, gate: r.gate, status: r.status, publishedAt: r.published_at, updatedAt: r.updated_at,
-  min: readMin(r.body_html), cut: 'tl', audio: '', audioDur: 0, audioSize: 0
+  min: r.body_html != null ? readMin(r.body_html) : Math.max(1, Math.round((r.words || 0) / 200)), cut: 'tl', audio: '', audioDur: 0, audioSize: 0
 });
 
 /** Áudio e corte da foto de cada artigo. Ficam em app_setting para não exigir mudança no banco. */
@@ -30,7 +30,10 @@ export const getTypes = cache(async (): Promise<string[]> => { const t = (await 
 /** Todos os publicados, do mais novo ao mais antigo, já com áudio e corte. */
 const listAll = cache(async (): Promise<Article[]> => {
   const [rows, media] = await Promise.all([
-    q(`select * from app_article where status='publicado' and (published_at is null or published_at <= now()) order by published_at desc nulls last`),
+    // lista leve: sem o corpo dos artigos, só a contagem de palavras para o tempo de leitura
+    q(`select id, slug, theme, type, title, synopsis, notes, refs, cover_url, cover_focus, color, palette, authors, access, gate, status, published_at, updated_at,
+       coalesce(array_length(regexp_split_to_array(trim(regexp_replace(regexp_replace(body_html, '<figure[\\s\\S]*?</figure>', ' ', 'gi'), '<[^>]+>', ' ', 'g')), '\\s+'), 1), 0) as words
+       from app_article where status='publicado' and (published_at is null or published_at <= now()) order by published_at desc nulls last`),
     getMedia()
   ]);
   return rows.map((r: any, i: number) => {
@@ -52,9 +55,15 @@ export const listPublished = cache(async (theme?: string): Promise<Article[]> =>
 export const listAudio = cache(async (): Promise<Article[]> => (await listAll()).filter(a => a.audio));
 
 export const getPublishedBySlug = cache(async (slug: string): Promise<Article | null> => {
-  const found = (await listAll()).find(a => a.slug === slug);
-  if (!found) return null;
-  return { ...found, bgUrl: (await getSetting<{ url: string }>('bg:' + found.id, { url: '' })).url || '' };
+  // consulta direta pelo endereço: só o artigo pedido traz o texto integral
+  const [r, media] = await Promise.all([
+    one(`select * from app_article where slug=$1 and status='publicado' and (published_at is null or published_at <= now())`, [slug]),
+    getMedia()
+  ]);
+  if (!r) return null;
+  const a = map(r), m = media.get(a.id);
+  a.cut = m?.cut || 'tl'; a.audio = m?.audio || ''; a.audioDur = m?.dur || 0; a.audioSize = m?.size || 0;
+  return { ...a, bgUrl: (await getSetting<{ url: string }>('bg:' + a.id, { url: '' })).url || '' };
 });
 
 export const getArticleAny = async (id: string): Promise<Article | null> => {
