@@ -10,7 +10,7 @@ export const Icon = ({ name }: { name: 'arrow' | 'left' | 'right' | 'up' | 'down
 export const initial = (name: string) => (name.match(/\p{L}/u) || ['?'])[0].toUpperCase();
 
 export const Ava = ({ p }: { p?: Author | null }) =>
-  p?.photo ? <span className="ava" aria-hidden="true" style={{ backgroundImage: `url(${p.photo})` }} /> : null;
+  p ? <span className="ava" aria-hidden="true" style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>{p.photo ? '' : initial(p.name)}</span> : null;
 
 export function fmtDate(d: Date | string | null, T?: T) {
   if (!d) return T ? T('nodate') : 'Data a definir';
@@ -48,14 +48,6 @@ export function ByMini({ a }: { a: ArticleSummary }) {
   return <span className="by-mini"><Ava p={main} /><span>{shortName(main.name)}</span></span>;
 }
 
-/** Bolinha do autor sobre a capa: foto quando houver, inicial enquanto não houver. */
-export function CoverAva({ a }: { a: ArticleSummary }) {
-  const main = mainAuthor(a.authors || []);
-  if (!main) return null;
-  return <span className="cover-ava" role="img" aria-label={`Por ${main.name}`} title={main.name}
-    style={main.photo ? { backgroundImage: `url(${main.photo})` } : undefined}>{main.photo ? '' : initial(main.name)}</span>;
-}
-
 export const articleHref = (a: { slug: string }) => `/artigo/${a.slug}`;
 
 /** `themeColor` é a cor do tema, usada quando o artigo não tem cor própria. O texto fica claro ou escuro conforme o contraste. */
@@ -65,7 +57,7 @@ export function Card({ a, pill, T, themeColor }: { a: ArticleSummary; pill: stri
     <article className="card" data-cut={a.cut} style={{ ['--theme' as any]: color, ['--on-theme' as any]: inkFor(hexToRgb(color)) }}>
       <div className="card-body">
         <Link prefetch className="card-link" href={articleHref(a)} aria-label={a.title} />
-        <span className="card-cover"><img src={a.coverUrl} srcSet={[384,640,828,1080].map(w=>`/_next/image?url=${encodeURIComponent(a.coverUrl)}&w=${w}&q=75 ${w}w`).join(', ')} sizes="(max-width:820px) 100vw, 50vw" alt="" width={640} height={760} loading="lazy" draggable={false} style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} /><CoverAva a={a} /></span>
+        <img src={a.coverUrl} srcSet={[384,640,828,1080].map(w=>`/_next/image?url=${encodeURIComponent(a.coverUrl)}&w=${w}&q=75 ${w}w`).join(', ')} sizes="(max-width:820px) 100vw, 50vw" alt="" width={640} height={760} loading="lazy" draggable={false} style={a.coverFocus ? { objectPosition: a.coverFocus } : undefined} />
         <div className="card-text">
           <p className="card-meta"><span className="pill">{pill}</span><span className="time"><Icon name="clock" />{a.min} {T('min')}</span>{a.audio ? <span className="ia-mark" role="img" title="Com narração para acessibilidade" aria-label="Com narração para acessibilidade"><svg className="a11y-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v-7H7v-.5A5 5 0 0 1 17 9.5V10h-2v7h1a3 3 0 0 0 3-3v-4a7 7 0 0 0-7-7z"/></svg></span> : null}</p>
           <h3><Link prefetch href={articleHref(a)}>{a.title}</Link></h3>
