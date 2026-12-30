@@ -56,7 +56,7 @@ export function reviewElement(root) {
     if (open !== shut) { const at = open > shut ? t.lastIndexOf('“') : t.indexOf('”'); out.push({ el: b, title: open > shut ? 'Aspas que abrem e não fecham' : 'Aspas que fecham sem abrir', text: excerpt(t.slice(open > shut ? at : Math.max(0, at - 50))) }); }
     if (b.tagName === 'P' && !b.closest('blockquote') && w > 110) out.push({ el: b, title: `Parágrafo longo (${w} palavras). Se couber, divida em dois`, text: excerpt(t) });
   }
-  if (words > 450 && !root.querySelector('h2')) out.push({ el: null, title: `Texto de ${words} palavras sem subtítulo`, text: 'Selecione uma frase curta e use “Título” na barra de formatação.' });
+  if (words > 450 && !root.querySelector('h2')) out.push({ el: null, title: `Texto de ${words} palavras sem intertítulo`, text: 'Selecione uma frase curta e clique em Intertítulo, na barra de formatação.' });
   return out;
 }
 

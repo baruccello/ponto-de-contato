@@ -80,10 +80,11 @@ export async function saveArticle(user: SessionUser, id: string | null, b: any) 
       if (prev.status === 'removido') throw new HttpError(409, 'Este artigo está removido. Peça ao dono para restaurá-lo.');
     }
     let slug = prev?.slug as string | undefined;
-    if (!slug) {
+    // o rascunho é salvo enquanto se escreve: o endereço acompanha o título até a primeira publicação
+    if (!slug || prev.status === 'rascunho') {
       const base = slugify(title || 'sem-titulo');
       slug = base; let n = 2;
-      while ((await c.query('select 1 from app_article where slug=$1', [slug])).rowCount) slug = `${base}-${n++}`;
+      while ((await c.query('select 1 from app_article where slug=$1 and ($2::uuid is null or id<>$2::uuid)', [slug, id])).rowCount) slug = `${base}-${n++}`;
     }
     const finalStatus = prev?.status === 'publicado' && status === 'rascunho' ? 'publicado' : status; // salvar um publicado não o tira do ar
     const pub = finalStatus === 'publicado' ? stampFor(b.date, prev?.published_at || null) : (b.date ? stampFor(b.date, prev?.published_at || null) : prev?.published_at || null);

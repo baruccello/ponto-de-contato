@@ -343,7 +343,8 @@ export function mountAdmin(env0) {
   async function openEdit(id) {
     try { E = await loadArticle(id); P.page = 'editor'; paintPanel(); } catch (err) { fail(err); }
   }
-  const toast = (text, undo) => { P.toast = { text, undo }; clearTimeout(toastTimer); toastTimer = setTimeout(() => { P.toast = null; if (A.step === 'painel' && !adminEl.hidden) paintPanel(); }, 7000); };
+  const toast = (text, undo) => { P.toast = { text, undo }; clearTimeout(toastTimer); toastTimer = setTimeout(() => { P.toast = null; if (A.step === 'painel' && P.page !== 'editor' && !adminEl.hidden) paintPanel(); }, 7000); // no editor, redesenhar tiraria o cursor do lugar
+  };
   adminEl.addEventListener('click', e => {
     if (A.step !== 'painel') return;
     const t = e.target.closest('[data-view],[data-page],[data-drawer],[data-edit],[data-remove],[data-restore],[data-cancel],[data-confirm-remove],[data-undo],[data-clear]');
@@ -382,7 +383,7 @@ export function mountAdmin(env0) {
 
   const cleanClone = o => JSON.parse(JSON.stringify(o));
   function newDraft() {
-    return { id: null, isNew: true, cut: '', audio: '', audioDur: 0, audioSize: 0, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', bg: '', focus: [50, 45], color: '', palette: [],
+    return { id: null, isNew: true, cut: '', audio: '', audioDur: 0, audioSize: 0, title: '', synopsis: '', slug: Object.keys(THEMES)[0], type: 'Artigo', cover: '', bg: '', focus: [50, 45], color: TCOL[Object.keys(THEMES)[0]] || '', palette: [],
       authors: [{ name: A.user.name, role: 'autor', bio: A.bio || '', photo: A.photo || '', credit: A.photoCredit || '', member: A.user.id }], date: '', access: 'publico', gate: 'auto', html: '', notes: {}, refs: [], versions: [], saved: '', status: 'rascunho' };
   }
   async function loadArticle(id) {
@@ -405,60 +406,156 @@ export function mountAdmin(env0) {
     const sig = fns.map(b => b.dataset.nid).join(',');
     if (sig !== syncNotes.sig) { syncNotes.sig = sig; if (!adminEl.querySelector('#s-notes').contains(document.activeElement)) paintNotes(); }
   }
+  /* Três níveis: histórico na tela, cópia neste aparelho e, nos rascunhos, o site.
+     Artigo publicado nunca muda sozinho no site: só quando se clica em publicar. */
+  const AUTO = 'Salvamento automático';
+  let saving = null, siteTimer = null;
+  const localKey = d => `pdc:editor:${A.user ? A.user.id : ''}:${d.id || 'novo'}`;
+  const localRead = d => { try { return JSON.parse(localStorage.getItem(localKey(d)) || 'null'); } catch (e) { return null; } };
+  const localDrop = d => { try { localStorage.removeItem(localKey(d)); } catch (e) {} };
+  const localKeep = d => { try { const { versions, ...doc } = d; localStorage.setItem(localKey(d), JSON.stringify({ at: Date.now(), doc })); return true; } catch (e) { return false; } };
+  const edStatus = (kind, text) => { const e = $('#e-status'); if (e) { e.dataset.k = kind; e.textContent = text; e.title = text; } };
+  const idleStatus = () => E.status === 'publicado' ? ['ok', 'Publicado'] : E.saved ? ['ok', 'Rascunho salvo às ' + E.saved] : ['', E.id ? 'Rascunho' : 'Artigo novo'];
+  /** Envia ao site. Uma gravação por vez, para não criar o mesmo artigo duas vezes. */
+  async function sendArticle(status) {
+    while (saving) await saving.catch(() => {});
+    const d = E, rev = d.rev, body = editorPayload(status);
+    saving = (async () => {
+      const res = d.id ? await aapi('articles/' + d.id, { method: 'PUT', json: body }) : await aapi('articles', { method: 'POST', json: body });
+      localDrop(d); if (!d.id) d.id = res.id;
+      d.sent = true; d.saved = clock();
+      if (d.rev === rev) d.dirty = false; else localKeep(d);
+    })();
+    try { await saving; } finally { saving = null; }
+  }
+  async function siteSave(manual) {
+    clearTimeout(siteTimer);
+    const d = E; if (!d || !d.dirty || d.status !== 'rascunho') return !!d && !d.dirty;
+    if (!d.title.trim()) { edStatus('warn', 'Dê um título para salvar no site'); if (manual) $('#e-title').focus(); return false; }
+    edStatus('busy', 'Salvando…');
+    try { await sendArticle('rascunho'); } catch (err) {
+      if (E === d) { edStatus('warn', 'Sem salvar no site. Há uma cópia neste aparelho'); if (manual) popError(err.message); }
+      return false;
+    }
+    if (E !== d) return true;
+    if (d.dirty) { siteTimer = setTimeout(siteSave, 2500); return false; }
+    edStatus('ok', 'Rascunho salvo às ' + d.saved); return true;
+  }
+  const onUnload = ev => { if (E && E.dirty) { localKeep(E); ev.preventDefault(); ev.returnValue = ''; } };
+  addEventListener('beforeunload', onUnload); cleanups.push(() => removeEventListener('beforeunload', onUnload));
+  async function tryLeave() {
+    if (!E.dirty || (E.status === 'rascunho' && await siteSave(false))) { leaveEditor(''); return; }
+    if (!E) return;
+    const kept = localKeep(E);
+    eModal('Sair do artigo?', `<p>${E.status === 'publicado' ? 'As mudanças ainda não foram publicadas.' : 'O texto ainda não foi salvo no site.'}</p><p>${kept ? 'Uma cópia fica só neste aparelho. Ao abrir o artigo de novo, você pode recuperar.' : 'Se sair agora, o que mudou será perdido.'}</p>`, 'Sair', () => { setTimeout(() => leaveEditor(''), 0); return null; });
+  }
+  /** Cópia deste aparelho mais nova do que o site: oferece, nunca troca sozinha. */
+  function offerLocal() {
+    const c = localRead(E); if (!c || !c.doc || E.rev) return;
+    if (c.doc.html === E.html && c.doc.title === E.title && c.doc.synopsis === E.synopsis) { localDrop(E); return; }
+    const at = new Date(c.at).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '');
+    $('#e-note').innerHTML = `<div class="e-note" role="status"><p>Há mudanças de ${at} guardadas neste aparelho que não foram para o site.</p><button type="button" class="e-btn" data-e="local-use">Recuperar</button><button type="button" class="p-act" data-e="local-drop">Descartar</button></div>`;
+  }
+
   function snapshot(reason) {
     const s = { t: clock(), reason, title: E.title, synopsis: E.synopsis, html: bodyEl().innerHTML, color: E.color, notes: cleanClone(E.notes), refs: E.refs.slice() };
     const last = E.versions[0];
     if (last && last.html === s.html && last.title === s.title && last.synopsis === s.synopsis) return;
+    // pausas próximas atualizam a mesma versão: as 10 guardadas passam a cobrir o trabalho todo, não só o último minuto
+    s.at = Date.now();
+    if (last && reason === AUTO && last.reason === AUTO && last.from && s.at - last.from < 300000) { E.versions[0] = { ...s, from: last.from }; return; }
+    s.from = s.at;
     E.versions.unshift(s); E.versions.length = Math.min(E.versions.length, 10);
   }
-  function paintMin() { const e = $('#e-min'), b = bodyEl(); if (e && b) { const n = readMin(b.innerHTML); e.textContent = `${n} ${RT('min')} (${wordCount()} palavras)`; } }
-  function touch() {
-    paintMin();
-    E.html = bodyEl().innerHTML;
-    $('#e-status').textContent = 'Salvando…';
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { snapshot('Salvamento automático'); E.saved = clock(); const s = $('#e-status'); if (s) s.textContent = 'Salvo às ' + E.saved; paintVersions(); }, 1100);
+  function paintMin() {
+    const b = bodyEl(); if (!b) return; const n = readMin(b.innerHTML), w = wordCount();
+    const e = $('#e-min'); if (e) e.textContent = `${n} ${RT('min')} (${w} palavras)`;
+    const c = $('#e-count'); if (c) c.textContent = w ? `${w} ${w === 1 ? 'palavra' : 'palavras'} · ${n} min` : '';
   }
-  const pending = () => {
-    const p = [];
-    if (!E.title.trim()) p.push('Escreva o título.');
-    if (!E.cover) p.push('Envie a capa.');
-    if (!E.authors.length) p.push('Defina a autoria.');
-    if (!hexOk(E.color)) p.push('Escolha a cor do artigo.');
-    return p;
-  };
+  function touch() {
+    paintMin(); paintCheck();
+    E.html = bodyEl().innerHTML; E.dirty = true; E.rev = (E.rev || 0) + 1;
+    const n = $('#e-note'); if (n) n.innerHTML = '';
+    if (E.status === 'publicado') edStatus('warn', 'Mudanças ainda não publicadas');
+    clearTimeout(saveTimer); clearTimeout(siteTimer);
+    const d = E;
+    saveTimer = setTimeout(() => { if (E !== d) return; snapshot(AUTO); localKeep(d); paintVersions(); if (d.status === 'rascunho' && !d.title.trim()) edStatus('warn', 'Dê um título para salvar no site'); }, 900);
+    if (d.status === 'rascunho') siteTimer = setTimeout(() => { if (E === d) siteSave(false); }, 2500);
+  }
+  const CHECKS = () => [
+    [!!E.title.trim(), 'Título', ''], [!!E.cover, 'Capa', 'imagem'], [hexOk(E.color), 'Cor do artigo', 'imagem'], [!!E.authors.length, 'Autoria', 'artigo']
+  ];
+  const pending = () => CHECKS().filter(c => !c[0]);
+  function paintCheck() {
+    const box = $('#s-check'), miss = pending();
+    if (box) box.innerHTML = `<p class="a-lab">${miss.length ? 'Falta para publicar' : 'Pronto para publicar'}</p><ul class="e-check">${CHECKS().map(([ok, l, tab]) => `<li class="${ok ? 'ok' : ''}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ok ? '<path d="m5 12.500 4.500 4.500L19 7.500"/>' : '<circle cx="12" cy="12" r="7.500" stroke-dasharray="3 3"/>'}</svg><span>${l}</span>${ok ? '' : `<button type="button" class="p-act" data-e="${tab ? 'tab' : 'gotitle'}" data-tab="${tab}">Preencher</button>`}</li>`).join('')}</ul>`;
+    adminEl.querySelectorAll('.e-tabs [data-tab]').forEach(b => b.classList.toggle('miss', miss.some(m => m[2] === b.dataset.tab)));
+  }
+  /* painel: fica ao lado do texto quando há espaço e abre por cima nas telas menores */
+  const roomy = () => innerWidth >= 1200;
+  function setPanel(on, remember) {
+    $('#e-app').classList.toggle('fields', on);
+    const b = adminEl.querySelector('.e-fields-btn'); if (b) b.setAttribute('aria-expanded', on);
+    if (remember && roomy()) { try { localStorage.setItem('pdc:painel', on ? '1' : '0'); } catch (e) {} }
+  }
+  function openTab(id, show) {
+    P.tab = id;
+    adminEl.querySelectorAll('.e-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    adminEl.querySelectorAll('[data-pane]').forEach(x => { x.hidden = x.dataset.pane !== id; });
+    const side = $('#e-side .e-panes'); if (side) side.scrollTop = 0;
+    if (show) setPanel(true);
+  }
   /* ----- partes da barra lateral ----- */
+  const TABS = [['artigo', 'Artigo'], ['imagem', 'Imagem'], ['audio', 'Áudio'], ['notas', 'Notas'], ['pub', 'Publicação']];
   const sideHtml = () => `
-    <details open><summary>Básico</summary>
-      <div class="a-field"><label for="e-syn">Subtítulo (sinopse) — opcional</label><textarea id="e-syn" data-ef="synopsis" rows="3" maxlength="180">${esc(E.synopsis)}</textarea><p class="a-hint"><span id="e-syn-c">${E.synopsis.length}</span>/180 caracteres. Opcional. Se escrever, aparece nos cards e na abertura do artigo.</p></div>
-      <div class="a-field"><span class="a-lab">Tema</span><div class="e-themes">${Object.entries(THEMES).map(([s, t]) => `<button type="button" class="e-theme${E.slug === s ? ' on' : ''}" data-theme="${s}"><i style="background:${TCOL[s]}"></i>${t.name}</button>`).join('')}</div><span class="f-newtype e-newtheme"><input id="e-newtheme" type="text" placeholder="+ Adicionar novo" maxlength="40" aria-label="Nome do novo tema"><input id="e-newtheme-color" type="color" value="#285d5c" aria-label="Cor do novo tema"><button type="button" data-e="addtheme">Adicionar</button></span></div>
+    <div class="e-side-top"><div class="e-tabs" role="tablist" aria-label="Campos do artigo">${TABS.map(([k, l]) => `<button type="button" role="tab" data-e="tab" data-tab="${k}">${l}</button>`).join('')}</div>
+      <button type="button" class="e-ico e-side-x" data-e="fields" aria-label="Fechar o painel">${ICO.x}</button></div>
+    <div class="e-panes">
+    <section data-pane="artigo" role="tabpanel" aria-label="Artigo">
+      <div class="a-field"><span class="a-lab">Tema</span><div class="e-themes">${Object.entries(THEMES).map(([s, t]) => `<button type="button" class="e-theme${E.slug === s ? ' on' : ''}" data-theme="${s}"><i style="background:${TCOL[s]}"></i>${t.name}</button>`).join('')}</div>
+        <details class="e-more"><summary>Criar outro tema</summary><span class="f-newtype e-newtheme"><input id="e-newtheme" type="text" placeholder="+ Adicionar novo" maxlength="40" aria-label="Nome do novo tema"><input id="e-newtheme-color" type="color" value="#285d5c" aria-label="Cor do novo tema"><button type="button" data-e="addtheme">Adicionar</button></span></details></div>
       <div class="a-field"><label for="e-tipo">Tipo</label><select id="e-tipo" data-ef="type">${TYPES.map(t => `<option${E.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
-    </details>
-    <details><summary>Capa</summary><div id="s-cover"></div></details>
-    <details><summary><span>Fundo da leitura<span class="e-help" title="Ajuda">?</span></span></summary><div id="s-bg"></div></details>
-    <details><summary>Corte da foto</summary><div id="s-cut"></div></details>
-    <details><summary>Áudio (narração)</summary><div id="s-audio"></div></details>
-    <details><summary>Cor do artigo</summary><div id="s-color"></div></details>
-    <details><summary>Autoria</summary><div id="s-authors"></div></details>
-    <details><summary>Notas e leituras</summary><div id="s-notes"></div></details>
-    <details><summary>Publicação</summary>
-      <div class="a-field"><span class="a-lab">Tempo de leitura</span><p class="c-ro" id="e-min"></p><p class="a-hint">Calculado sozinho pelo tamanho do texto, com 200 palavras por minuto. Aparece nos cards e no alto do artigo.</p></div>
+      <div class="a-field"><span class="a-lab">Autoria</span><div id="s-authors"></div></div>
+    </section>
+    <section data-pane="imagem" role="tabpanel" aria-label="Imagem"><div id="s-cover"></div><hr class="e-hr"><p class="a-lab">Cor do artigo</p><div id="s-color"></div><hr class="e-hr"><p class="a-lab">Corte da foto</p><div id="s-cut"></div></section>
+    <section data-pane="audio" role="tabpanel" aria-label="Áudio"><div id="s-audio"></div></section>
+    <section data-pane="notas" role="tabpanel" aria-label="Notas"><div id="s-notes"></div></section>
+    <section data-pane="pub" role="tabpanel" aria-label="Publicação">
+      <div id="s-check"></div><hr class="e-hr">
       <div class="a-field"><label for="e-date">Data de publicação</label><input id="e-date" type="date" data-ef="date" value="${E.date}"><p class="a-hint">Se ficar em branco, vale o dia em que você publicar.</p></div>
       <div class="a-field"><label for="e-gate">Cadastro de leitores neste artigo</label><select id="e-gate" data-ef="gate"><option value="auto"${E.gate === 'auto' ? ' selected' : ''}>Automático, pelo tamanho do texto</option><option value="sempre"${E.gate === 'sempre' ? ' selected' : ''}>Sempre pedir para continuar</option><option value="nunca"${E.gate === 'nunca' ? ' selected' : ''}>Nunca cortar o texto</option></select><p class="a-hint">Automático corta o texto só nos artigos longos. "Nunca cortar" deixa só as caixas pequenas.</p></div>
-      <div class="a-field"><label for="e-acc">Acesso</label><select id="e-acc" data-ef="access"><option value="publico">Público</option><option value="assin" disabled>Só assinantes (em breve)</option></select></div>
-    </details>
-    <details><summary>Versões</summary><div id="s-versions"></div></details>`;
+      <div class="a-field"><span class="a-lab">Tempo de leitura</span><p class="c-ro" id="e-min"></p></div>
+      <hr class="e-hr"><p class="a-lab">Versões</p><div id="s-versions"></div>
+    </section></div>`;
+  const ico = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICO = {
+    x: ico('<path d="m6 6 12 12M18 6 6 18"/>'), back: ico('<path d="M20 12H4m6-6-6 6 6 6"/>'), eye: ico('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/>'),
+    panel: ico('<rect x="3" y="4.500" width="18" height="15" rx="1.500"/><path d="M15 4.500v15"/>')
+  };
+  /* abertura do artigo no próprio editor: mesma cor, capa e corte do site */
+  function paintHero() {
+    const h = $('#e-hero'); if (!h) return;
+    const color = hexOk(E.color) ? E.color : TCOL[E.slug] || '#111111', [x, y] = E.focus;
+    h.style.setProperty('--theme', color); h.style.setProperty('--on', inkFor(hexToRgb(color)));
+    $('#e-kick').textContent = [(THEMES[E.slug] || {}).name, E.type].filter(Boolean).join(' · ');
+    $('#e-by').textContent = E.authors.length ? 'Por ' + E.authors.map(p => p.name).join(', ') : 'Definir autoria';
+    $('#e-shot').innerHTML = E.cover
+      ? `<div class="cut-img e-shot-img" data-cut="${E.cut || 'tr'}" data-crop-drag title="Arraste para reposicionar" style="background-image:url(${E.cover});background-position:${x}% ${y}%"></div><label class="e-shot-btn"><input type="file" accept="image/*" data-e-file="cover">Trocar capa</label>`
+      : `<label class="e-shot-new"><input type="file" accept="image/*" data-e-file="cover"><span>Escolher a capa</span><small>De preferência, com 2160 px de largura ou mais</small></label>`;
+  }
   const paintCover = () => {
+    paintHero(); paintCheck();
     const [x, y] = E.focus;
     if (E.cover && E.coverAspectFor !== E.cover) { E.coverAspectFor = E.cover; const im = new Image(); im.onload = () => { E.coverAspect = im.naturalWidth / im.naturalHeight; }; im.src = E.cover; }
     const crop = (ratio, label, wide) => `<figure${wide ? ' style="grid-column:1/-1"' : ''}><div class="e-crop-drag" data-crop-drag title="Arraste para reposicionar a imagem" style="background-image:url(${E.cover});background-position:${x}% ${y}%;aspect-ratio:${ratio}"></div><figcaption>${label}</figcaption></figure>`;
     $('#s-cover').innerHTML = `<label class="a-file e-up"><input type="file" accept="image/*" data-e-file="cover">${E.cover ? 'Trocar capa' : 'Enviar capa'}</label>
-      ${E.cover ? `<p class="a-hint"><strong>Arraste a imagem nas prévias</strong> para escolher como ela aparece na página principal. Também dá para clicar na imagem maior e marcar o ponto de foco.</p>
+      ${E.cover ? `<p class="a-hint"><strong>Clique no ponto principal da foto</strong>, como o rosto. Ele fica visível em todos os recortes.</p>
       <div class="e-cover" id="e-cover" role="button" tabindex="0" aria-label="Escolher o ponto de foco da capa" style="background-image:url(${E.cover})"><i style="left:${x}%;top:${y}%"></i></div>
-      <div class="e-crops">${crop('2/1', 'Destaque da página principal — arraste', true)}${crop('4/4.45', 'Card na página principal — arraste')}${crop('9/10', 'Abertura do artigo — arraste')}</div>
-      <p class="a-hint">A posição vale para o destaque, os cards e a abertura do artigo. O tamanho recomendado da capa é 2160 × 2400px (9:10).</p>` : '<p class="a-hint">Clique no botão verde para enviar a imagem de capa. Tamanho recomendado: 2160 × 2400px (9:10).</p>'}`;
+      <div class="e-crops">${crop('1.18/1', 'Destaque da página inicial')}${crop('1.6/1', 'Últimos artigos')}</div>
+      <p class="a-hint">Para ajustar com mais precisão, arraste a foto em qualquer prévia ou na abertura.</p>` : '<p class="a-hint">A capa aparece na abertura do artigo e na página inicial.</p>'}`;
   };
   const paintCut = () => {
+    paintHero();
     $('#s-cut').innerHTML = `<p class="a-hint">O canto recortado da foto na página inicial e na abertura do artigo. Em "Automático", os quatro se revezam entre os artigos.</p>
       <div class="e-cuts" role="group" aria-label="Corte da foto">${CUT_NAMES.map(([v, l]) => `<button type="button" class="e-cut${E.cut === v ? ' on' : ''}" data-e="cut" data-c="${v}" aria-pressed="${E.cut === v}"><i style="clip-path:${CUT_ICON[v]}">${v ? '' : 'A'}</i><span>${l}</span></button>`).join('')}</div>`;
   };
@@ -471,6 +568,7 @@ export function mountAdmin(env0) {
       <div class="a-field" style="margin-top:14px"><label for="e-audio-url">Ou cole o endereço de um MP3 hospedado em outro lugar</label><input id="e-audio-url" type="url" placeholder="https://" value="${esc(/^https:/.test(E.audio) ? E.audio : '')}"></div>`;
   };
   const paintBg = () => {
+    if (!$('#s-bg')) return; // o site atual não usa mais o fundo da leitura; o que já foi enviado continua guardado
     $('#s-bg').innerHTML = `<p class="a-hint">Opcional. Imagem-moldura que aparece dos dois lados da folha de leitura. Sem ela, fica a capa atrás do texto.</p>
       <img src="/brand/guia-fundo-leitura.png" alt="Guia: imagem 1920 por 1080, arte nas laterais de 530px e faixa central livre de 860px" style="width:100%;border:1px solid var(--gray);border-radius:6px;margin:8px 0">
       <p class="a-hint"><strong>1920 × 1080px (16:9).</strong> Arte só nas laterais (530px de cada lado) e faixa central de 860px livre, onde fica a folha de leitura. Em telas menores as laterais encolhem; no celular a moldura quase some.</p>
@@ -478,23 +576,25 @@ export function mountAdmin(env0) {
       ${E.bg ? `<div class="e-cover" style="background-image:url(${E.bg});margin-top:10px"></div><button type="button" class="p-act danger" data-e="rmbg">Remover fundo</button>` : ''}`;
   };
   const paintColor = () => {
+    paintHero(); paintCheck();
     const ok = hexOk(E.color), rgb = ok ? hexToRgb(E.color) : [111, 117, 90], rw = ratio(rgb, [255, 255, 255]), rb = ratio(rgb, [17, 17, 17]), best = Math.max(rw, rb), ink = inkFor(rgb);
-    $('#s-color').innerHTML = `${E.palette.length ? `<p class="a-lab">Sugestões tiradas da capa</p><div class="e-sw">${E.palette.map(c => `<button type="button" class="e-swatch${E.color === c ? ' on' : ''}" data-e="color" data-c="${c}" style="background:${c}" aria-label="Usar ${c}"></button>`).join('')}</div>` : '<p class="a-hint">Envie a capa para ver sugestões de cor.</p>'}
+    $('#s-color').innerHTML = `${E.palette.length ? `<p class="a-lab">Sugestões tiradas da capa</p><div class="e-sw">${E.palette.map(c => `<button type="button" class="e-swatch${E.color === c ? ' on' : ''}" data-e="color" data-c="${c}" style="background:${c}" aria-label="Usar ${c}"></button>`).join('')}</div>` : E.cover ? '' : '<p class="a-hint e-gap">Envie a capa para ver sugestões de cor.</p>'}
       <div class="e-colorrow"><input type="color" id="e-color" value="${ok ? E.color : '#6f755a'}" aria-label="Seletor de cor"><input id="e-hex" type="text" value="${ok ? E.color : ''}" placeholder="#000000" maxlength="7" spellcheck="false" aria-label="Código da cor"></div>
       ${ok ? `<div class="e-chip" style="background:${E.color};color:${ink}">Aa · título do artigo</div><p class="a-hint">Texto ${ink === '#ffffff' ? 'branco' : 'preto'} sobre esta cor: ${best.toFixed(1).replace('.', ',')}:1. ${best >= 4.5 ? 'Contraste bom.' : '<strong class="warn">Contraste baixo para texto pequeno. Escolha um tom mais escuro ou mais claro.</strong>'}</p>` : '<p class="a-hint warn">Escolha a cor do artigo.</p>'}`;
   };
   const paintAuthors = () => {
+    paintHero(); paintCheck();
     const team = MEMBERS.map(m => m.name);
     $('#s-authors').innerHTML = `<ul class="e-chips">${E.authors.map((p, i) => `<li><span class="ava"${p.photo ? ` style="background-image:url(${p.photo})"` : ''}>${p.photo ? '' : initial(p.name)}</span><span>${esc(p.name)}<small>${ROLE_LABEL[p.role] || 'Autor'}</small></span><button type="button" class="p-act" data-e="rmauthor" data-i="${i}" aria-label="Remover ${esc(p.name)}">Remover</button></li>`).join('') || '<li class="a-hint">Nenhuma autoria definida.</li>'}</ul>
+      <details class="e-more"${E.authors.length ? '' : ' open'}><summary>Adicionar alguém da equipe</summary><div class="e-more-in">
       <div class="a-field"><label for="e-au">Da equipe</label><select id="e-au">${team.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select></div>
       <div class="a-field"><label for="e-aur">Papel</label><select id="e-aur"><option value="autor">Autor</option><option value="original">Autor original</option><option value="tradutor">Tradutor</option></select></div>
-      <button type="button" class="p-act" data-e="addteam">Adicionar à autoria</button>
-      <hr class="e-hr"><p class="a-lab">Autoria só para este artigo</p><p class="a-hint">Para quem não é da equipe. Vale apenas para este texto.</p>
-      <button type="button" class="p-act" data-e="newauthor">Criar autoria</button>`;
+      <button type="button" class="e-btn" data-e="addteam">Adicionar</button></div></details>
+      <details class="e-more"><summary>Alguém de fora da equipe</summary><p class="a-hint">A autoria vale só para este artigo.</p><button type="button" class="e-btn" data-e="newauthor">Criar autoria</button></details>`;
   };
   function paintNotes() {
     const fns = [...bodyEl().querySelectorAll('.fn')];
-    $('#s-notes').innerHTML = `<p class="a-lab">Notas de rodapé</p>${fns.length ? `<ol class="e-notes">${fns.map(b => `<li><div class="e-edit" contenteditable="true" data-nid="${b.dataset.nid}" role="textbox" aria-label="Nota ${b.textContent}">${E.notes[b.dataset.nid] || ''}</div></li>`).join('')}</ol>` : '<p class="a-hint">Para criar uma nota, selecione um trecho no texto e use "Nota".</p>'}
+    $('#s-notes').innerHTML = `<p class="a-lab">Notas de rodapé</p>${fns.length ? `<ol class="e-notes">${fns.map(b => `<li><div class="e-edit" contenteditable="true" data-nid="${b.dataset.nid}" role="textbox" aria-label="Nota ${b.textContent}">${E.notes[b.dataset.nid] || ''}</div></li>`).join('')}</ol>` : '<p class="a-hint">Para criar uma nota, ponha o cursor no texto e clique em Nota.</p>'}
       <p class="a-lab">Leituras sugeridas</p><ul class="e-refs">${E.refs.map((r, i) => `<li><div class="e-edit" contenteditable="true" data-ref="${i}" role="textbox" aria-label="Leitura ${i + 1}">${r}</div><button type="button" class="p-act" data-e="rmref" data-i="${i}">Remover</button></li>`).join('')}</ul>
       <button type="button" class="p-act" data-e="addref">Adicionar leitura</button>`;
   }
@@ -503,22 +603,32 @@ export function mountAdmin(env0) {
     box.innerHTML = E.versions.length ? `<ul class="e-vers">${E.versions.map((v, i) => `<li><span>${v.t}<small>${v.reason}</small></span>${i ? `<button type="button" class="p-act" data-e="restore" data-i="${i}">Restaurar</button>` : '<em>Atual</em>'}</li>`).join('')}</ul>` : '<p class="a-hint">As versões aparecem aqui conforme você escreve. Guardamos as últimas 10.</p>';
   }
   function paintEditor() {
+    const live = E.status === 'publicado';
     adminEl.innerHTML = `<div class="e-app" id="e-app">
-      <header class="e-top"><button type="button" class="p-act e-back" data-e="back">← Voltar aos artigos</button><span class="e-status" id="e-status" role="status">${E.saved ? 'Salvo às ' + E.saved : 'Novo texto'}</span>
-        <span class="e-sp"></span><button type="button" class="e-btn" data-e="preview">Visualizar</button><button type="button" class="e-btn" data-e="draft">Salvar rascunho</button><button type="button" class="a-btn e-pub" data-e="publish">Publicar</button><button type="button" class="e-btn e-fields-btn" data-e="fields" aria-label="Abrir campos do artigo" title="Campos do artigo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button></header>
-      <div class="e-layout"><main class="e-main"><div class="e-page">
-        <div class="e-field"><span class="e-tag">Título</span><label class="sr" for="e-title">Título</label><textarea id="e-title" rows="1" placeholder="Título do artigo" data-ef="title">${esc(E.title)}</textarea>
-        </div><div class="e-field"><span class="e-tag">Subtítulo</span><label class="sr" for="e-sub">Subtítulo</label><textarea id="e-sub" rows="1" placeholder="Subtítulo (opcional)" maxlength="180" data-ef="synopsis">${esc(E.synopsis)}</textarea>
-        </div><div class="e-field"><span class="e-tag">Corpo</span><div class="prose empty" id="e-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo" spellcheck="true">${E.html || '<p><br></p>'}</div>
-        </div><p class="e-add"><button type="button" class="p-act" data-e="img">+ Inserir imagem</button><button type="button" class="p-act" data-e="quoteblock">+ Inserir citação</button><button type="button" class="p-act" data-e="footnote">+ Nota de rodapé</button><button type="button" class="p-act" data-e="review">Revisar texto</button></p>
-      </div></main>
+      <header class="e-top"><button type="button" class="e-back" data-e="back">${ICO.back}<span>Artigos</span></button><span class="e-status" id="e-status" role="status"></span>
+        <span class="e-sp"></span><button type="button" class="e-txt" data-e="preview" aria-label="Visualizar">${ICO.eye}<span>Visualizar</span></button>${live ? '' : '<button type="button" class="e-txt e-draft" data-e="draft" title="Ctrl + S">Salvar</button>'}<button type="button" class="a-btn e-pub" data-e="publish">${live ? 'Publicar<span class="e-wide"> mudanças</span>' : 'Publicar'}</button><button type="button" class="e-ico e-fields-btn" data-e="fields" aria-label="Campos do artigo" aria-controls="e-side" title="Campos do artigo">${ICO.panel}</button></header>
+      <div class="e-layout"><main class="e-main">
+        <div id="e-note"></div>
+        <div class="e-hero" id="e-hero"><div class="e-hero-text">
+          <button type="button" class="e-kick" id="e-kick" data-e="tab" data-tab="artigo" title="Mudar tema e tipo"></button>
+          <label class="sr" for="e-title">Título</label><textarea id="e-title" rows="1" placeholder="Título do artigo" maxlength="200" data-ef="title">${esc(E.title)}</textarea>
+          <label class="sr" for="e-sub">Subtítulo</label><textarea id="e-sub" rows="1" placeholder="Subtítulo (opcional)" maxlength="180" data-ef="synopsis" aria-describedby="e-syn-n">${esc(E.synopsis)}</textarea>
+          <p class="e-hero-foot"><button type="button" id="e-by" data-e="tab" data-tab="artigo" title="Mudar autoria"></button><span id="e-syn-n"><span id="e-syn-c">${E.synopsis.length}</span>/180</span></p>
+        </div><div class="e-shot" id="e-shot"></div></div>
+        <div class="e-tools" id="e-tools" role="toolbar" aria-label="Formatação do texto"><div class="e-tools-in">
+          ${[['bold', '<b>N</b>', 'Negrito (Ctrl + B)'], ['italic', '<i>I</i>', 'Itálico (Ctrl + I)']].map(([a, l, t]) => `<button type="button" class="sq" data-ea="${a}" title="${t}" aria-label="${t}">${l}</button>`).join('')}<button type="button" data-ea="h2" title="Divide o texto em partes">Intertítulo</button><button type="button" data-ea="quote" title="Citação em bloco">Citação</button><button type="button" data-ea="grifo" data-need title="Selecione um trecho para grifar">Grifo</button><i class="sep"></i>
+          <button type="button" data-ea="link" data-need title="Selecione um trecho para criar o link">Link</button><button type="button" data-e="footnote" title="Nota de rodapé">Nota</button><button type="button" data-e="img">Imagem</button><i class="sep"></i><button type="button" data-e="review" title="Aspas, traços e parágrafos longos">Revisar</button><span class="e-count" id="e-count"></span></div></div>
+        <div class="e-page"><div class="prose empty" id="e-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo" spellcheck="true">${E.html || '<p><br></p>'}</div></div>
+      </main>
       <aside class="e-side" id="e-side" aria-label="Campos do artigo">${sideHtml()}</aside></div>
       <div id="e-host"></div></div>`;
+    let wide = true; try { wide = localStorage.getItem('pdc:painel') !== '0'; } catch (e) {}
+    openTab(P.tab || 'artigo'); setPanel(roomy() && wide); edStatus(...idleStatus()); savedRange = null; document.execCommand('defaultParagraphSeparator', false, 'p');
     normalizeBody(bodyEl());
     paintCover(); paintCut(); paintAudio(); paintBg(); paintColor(); paintAuthors(); paintMin(); syncNotes.sig = null; syncNotes(); paintNotes(); paintVersions();
-    const t = $('#e-title'); const fit = el => () => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }; fit(t)(); t.addEventListener('input', fit(t)); const sub = $('#e-sub'); fit(sub)(); sub.addEventListener('input', fit(sub));
+    const t = $('#e-title'); const fit = el => () => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }; fit(t)(); t.addEventListener('input', fit(t)); const sub = $('#e-sub'); fit(sub)(); sub.addEventListener('input', fit(sub)); requestAnimationFrame(() => { fit(t)(); fit(sub)(); }); if (document.fonts) document.fonts.ready.then(() => { if (t.isConnected) { fit(t)(); fit(sub)(); } }); let lastW = 0; const ro = new ResizeObserver(() => { if (!t.isConnected) { ro.disconnect(); return; } if (t.offsetWidth !== lastW) { lastW = t.offsetWidth; fit(t)(); fit(sub)(); } }); ro.observe(t);
     (E.title ? bodyEl() : t).focus({ preventScroll: true });
-    adminEl.scrollTop = 0;
+    adminEl.scrollTop = 0; paintCheck(); offerLocal(); markTools();
   }
   /* ----- modais e inserções ----- */
   function eModal(title, inner, ok, onOk) {
@@ -651,30 +761,30 @@ export function mountAdmin(env0) {
     touch();
   }
   function toolbarAction(a) {
-    const el = bodyEl(); el.focus();
+    const el = bodyEl(); toBody();
     if (a === 'bold' || a === 'italic') document.execCommand(a);
     else if (a === 'h2') { const b = topBlock(); document.execCommand('formatBlock', false, b && b.tagName === 'H2' ? 'P' : 'H2'); }
     else if (a === 'grifo') grifo();
     else if (a === 'quote') { quoteModal(true); return; }
     else if (a === 'note') { noteModal(); return; }
     else if (a === 'link') { linkModal(); return; }
-    normalizeBody(el); syncNotes(); touch(); floatBar();
+    normalizeBody(el); syncNotes(); touch(); markTools();
   }
-  const floatBar = () => {
-    let bar = $('#e-float');
-    const s = getSelection();
-    const ok = A.step === 'painel' && P.page === 'editor' && s.rangeCount && !s.isCollapsed && bodyEl() && bodyEl().contains(s.anchorNode) && !(s.anchorNode.parentElement && s.anchorNode.parentElement.closest('.fig,.fig-row'));
-    if (!ok) { if (bar) bar.remove(); return; }
-    if (!bar) {
-      $('#e-host').insertAdjacentHTML('beforeend', `<div class="e-float" id="e-float" role="toolbar" aria-label="Formatação">
-        ${[['bold', '<b>N</b>', 'Negrito'], ['italic', '<i>I</i>', 'Itálico'], ['h2', 'Título', 'Subtítulo'], ['quote', 'Citação', 'Citação em bloco'], ['grifo', 'Grifo', 'Grifo'], ['note', 'Nota', 'Nota de rodapé'], ['link', 'Link', 'Link']].map(([a, l, t]) => `<button type="button" data-ea="${a}" title="${t}" aria-label="${t}">${l}</button>`).join('')}</div>`);
-      bar = $('#e-float');
-    }
-    const r = s.getRangeAt(0).getBoundingClientRect(), w = bar.offsetWidth;
-    bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
-    bar.style.top = Math.max(8, r.top - 50) + 'px';
-  };
-  const onSel = () => { if (A.step === 'painel' && P.page === 'editor') floatBar(); }; document.addEventListener('selectionchange', onSel); cleanups.push(() => document.removeEventListener('selectionchange', onSel));
+  /** Volta ao ponto em que se escrevia; sem ponto nenhum, vai para o fim do texto. */
+  function toBody() {
+    const el = bodyEl(), g = getSelection();
+    if (g.rangeCount && el.contains(g.anchorNode)) { el.focus(); return; }
+    if (!savedRange || !el.contains(savedRange.startContainer)) { savedRange = document.createRange(); savedRange.selectNodeContents(el.lastElementChild || el); savedRange.collapse(false); }
+    restoreRange();
+  }
+  function markTools() {
+    const bar = $('#e-tools'), el = bodyEl(), g = getSelection(); if (!bar || !el) return;
+    const inside = g.rangeCount && el.contains(g.anchorNode); if (inside) savedRange = g.getRangeAt(0).cloneRange();
+    const at = inside ? (g.anchorNode.nodeType === 1 ? g.anchorNode : g.anchorNode.parentElement) : null;
+    const on = { bold: inside && document.queryCommandState('bold') && !at.closest('h2'), italic: inside && document.queryCommandState('italic') && !at.closest('blockquote'), h2: at && at.closest('h2'), quote: at && at.closest('blockquote'), grifo: at && at.closest('mark.grifo'), link: at && at.closest('a') };
+    bar.querySelectorAll('[data-ea]').forEach(b => { b.classList.toggle('on', !!on[b.dataset.ea]); if ('need' in b.dataset) b.disabled = !(inside && !g.isCollapsed); });
+  }
+  const onSel = () => { if (A.step === 'painel' && P.page === 'editor' && E) markTools(); }; document.addEventListener('selectionchange', onSel); cleanups.push(() => document.removeEventListener('selectionchange', onSel));
   /* barra da imagem selecionada */
   function figBar() {
     let bar = $('#e-figbar'); if (bar) bar.remove();
@@ -727,6 +837,8 @@ export function mountAdmin(env0) {
     const c = bodyEl().cloneNode(true);
     c.querySelectorAll('[contenteditable],[draggable]').forEach(n => { n.removeAttribute('contenteditable'); n.removeAttribute('draggable'); });
     c.querySelectorAll('.sel').forEach(n => n.classList.remove('sel'));
+    // o navegador às vezes cria <div> em vez de parágrafo
+    [...c.children].forEach(n => { if (n.tagName === 'DIV' && !n.className) { const q = document.createElement('p'); q.append(...n.childNodes); n.replaceWith(q); } });
     c.querySelectorAll('.fn').forEach(n => { n.textContent = '0'; n.removeAttribute('id'); });
     return c.innerHTML;
   };
@@ -740,13 +852,17 @@ export function mountAdmin(env0) {
   async function saveNow(status, okText) {
     const btns = [...adminEl.querySelectorAll('.e-top button')]; btns.forEach(b => { b.disabled = true; });
     try {
-      clearTimeout(saveTimer); snapshot('Salvo');
-      const body = editorPayload(status);
-      if (E.id) await aapi('articles/' + E.id, { method: 'PUT', json: body }); else await aapi('articles', { method: 'POST', json: body });
-      await loadList(); leaveEditor(okText);
-    } catch (err) { btns.forEach(b => { b.disabled = false; }); popError(err.message); }
+      clearTimeout(saveTimer); clearTimeout(siteTimer); snapshot('Salvo');
+      E.rev = E.rev || 0; edStatus('busy', 'Publicando…');
+      await sendArticle(status);
+      leaveEditor(okText);
+    } catch (err) { btns.forEach(b => { b.disabled = false; }); localKeep(E); edStatus('warn', 'Não foi publicado'); popError(err.message); }
   }
-  const leaveEditor = text => { P.page = 'lista'; P.view = 'todos'; if (text) toast(text); E = null; paintPanel(); };
+  const leaveEditor = text => {
+    clearTimeout(saveTimer); clearTimeout(siteTimer);
+    const sent = E && E.sent; P.page = 'lista'; P.view = 'todos'; if (text) toast(text); E = null; paintPanel();
+    if (sent) loadList().then(() => { if (P.page === 'lista') paintPanel(); }).catch(() => {});
+  };
 
   /* arrastar a capa nas prévias para reposicionar (destaque e card da página principal) */
   adminEl.addEventListener('pointerdown', ev => {
@@ -768,7 +884,7 @@ export function mountAdmin(env0) {
     box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   });
   /* eventos do editor */
-  adminEl.addEventListener('mousedown', ev => { if (ev.target.closest('.e-float')) ev.preventDefault(); });
+  adminEl.addEventListener('mousedown', ev => { if (ev.target.closest('.e-float, .e-tools')) ev.preventDefault(); });
   adminEl.addEventListener('click', ev => {
     if (A.step !== 'painel' || P.page !== 'editor') return;
     const t = ev.target;
@@ -783,25 +899,29 @@ export function mountAdmin(env0) {
     }
     if (b.dataset.theme) { E.slug = b.dataset.theme; if (!E.colorTouched) E.color = TCOL[E.slug]; adminEl.querySelectorAll('.e-theme').forEach(x => x.classList.toggle('on', x === b)); paintColor(); touch(); return; }
     const k = b.dataset.e;
-    if (k === 'back') { leaveEditor(''); }
+    if (k === 'back') tryLeave();
+    else if (k === 'local-use') { const c = localRead(E); if (c) { const { id, status, saved, sent, ...doc } = c.doc, versions = E.versions; Object.assign(E, doc, { versions }); paintEditor(); touch(); } }
+    else if (k === 'local-drop') { localDrop(E); $('#e-note').innerHTML = ''; }
+    else if (k === 'gotitle') { if (!roomy()) setPanel(false); $('#e-title').focus(); }
+    else if (k === 'tab') openTab(b.dataset.tab, !b.closest('.e-tabs'));
     else if (k === 'mcancel') b.closest('.e-modal').remove();
-    else if (k === 'fields') $('#e-app').classList.toggle('fields');
+    else if (k === 'fields') setPanel(!$('#e-app').classList.contains('fields'), true);
     else if (k === 'rmbg') { E.bg = ''; paintBg(); touch(); }
     else if (k === 'cut') { E.cut = b.dataset.c; paintCut(); touch(); }
     else if (k === 'rmaudio') { E.audio = ''; E.audioDur = 0; E.audioSize = 0; paintAudio(); touch(); }
-    else if (k === 'addtheme') { const inp = $('#e-newtheme'); const n = (inp.value || '').trim(); if (!n) { inp.focus(); return; } aapi('themes', { method: 'POST', json: { name: n, color: $('#e-newtheme-color').value } }).then(r => { THEMES[r.theme.slug] = { name: r.theme.name }; TCOL[r.theme.slug] = r.theme.color; E.slug = r.theme.slug; if (!E.colorTouched) E.color = r.theme.color; paintEditor(); $('#e-app').classList.add('fields'); }).catch(() => inp.focus()); }
-    else if (k === 'img') { keepRange(); imageModal(null); }
+    else if (k === 'addtheme') { const inp = $('#e-newtheme'); const n = (inp.value || '').trim(); if (!n) { inp.focus(); return; } aapi('themes', { method: 'POST', json: { name: n, color: $('#e-newtheme-color').value } }).then(r => { THEMES[r.theme.slug] = { name: r.theme.name }; TCOL[r.theme.slug] = r.theme.color; E.slug = r.theme.slug; if (!E.colorTouched) E.color = r.theme.color; paintEditor(); touch(); openTab('artigo', true); }).catch(() => inp.focus()); }
+    else if (k === 'img') { toBody(); keepRange(); imageModal(null); }
     else if (k === 'quoteblock') quoteModal(false);
     else if (k === 'review') reviewModal();
-    else if (k === 'footnote') { keepRange(); noteModal(); }
+    else if (k === 'footnote') { toBody(); keepRange(); noteModal(); }
     else if (k === 'preview') openPreview();
     else if (k === 'closeprev') { b.closest('.e-prev').remove(); }
     else if (k === 'dev') { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('#e-frame').style.width = b.dataset.w; $('#e-frame').classList.toggle('phone', b.dataset.w !== '100%'); }
-    else if (k === 'draft') { saveNow(E.status === 'publicado' ? 'publicado' : 'rascunho', E.status === 'publicado' ? 'Alterações salvas.' : 'Rascunho salvo.'); }
+    else if (k === 'draft') { if (E.dirty) siteSave(true); else edStatus(...idleStatus()); }
     else if (k === 'publish') {
       const p = pending();
-      if (p.length) { const old = $('#e-pop'); if (old) old.remove(); $('#e-host').insertAdjacentHTML('beforeend', `<div class="e-pop" id="e-pop" role="alert"><strong>Falta para publicar</strong><ul>${p.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="p-act" data-e="closepop">Entendi</button></div>`); return; }
-      saveNow('publicado', 'Artigo publicado. A página inicial já mostra o mais recente.');
+      if (p.length) { openTab('pub', true); const c = $('#s-check'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+      saveNow('publicado', E.status === 'publicado' ? 'Mudanças publicadas.' : 'Artigo publicado. A página inicial já mostra o mais recente.');
     }
     else if (k === 'closepop') $('#e-pop').remove();
     else if (k === 'color') { E.colorTouched = true; E.color = b.dataset.c; paintColor(); touch(); }
@@ -836,15 +956,15 @@ export function mountAdmin(env0) {
   adminEl.addEventListener('change', ev => {
     if (A.step !== 'painel' || P.page !== 'editor') return;
     const t = ev.target;
-    if (t.dataset && t.dataset.ef && t.tagName === 'SELECT') { E[t.dataset.ef] = t.value; touch(); }
+    if (t.dataset && t.dataset.ef && t.tagName === 'SELECT') { E[t.dataset.ef] = t.value; paintHero(); touch(); }
     if (t.dataset && t.dataset.eFile === 'bg' && t.files[0]) {
       const st = $('#e-status'); if (st) st.textContent = 'Enviando o fundo…';
       uploadFile(t.files[0]).then(url => { E.bg = url; paintBg(); touch(); }).catch(er => { if (st) st.textContent = er.message; });
     }
     if (t.dataset && t.dataset.eFile === 'audio' && t.files[0]) {
       const file = t.files[0], doc = E, say = text => { const s = $('#e-audio-st'); if (s && E === doc) s.textContent = text; };
-      const lock = on => adminEl.querySelectorAll('.e-top [data-e="draft"], .e-top [data-e="publish"]').forEach(x => { x.disabled = on; });
-      // enquanto envia, salvar e publicar ficam parados, para o artigo não ir sem o áudio
+      const lock = on => adminEl.querySelectorAll('.e-top [data-e="publish"]').forEach(x => { x.disabled = on; });
+      // enquanto envia, publicar fica parado, para o artigo não ir sem o áudio
       lock(true); say('Enviando o áudio…');
       let sent = false;
       Promise.all([uploadAudio(file, p => { if (!sent) say(`Enviando o áudio… ${p}%`); }), audioSeconds(file)]).then(([url, secs]) => {
@@ -884,8 +1004,12 @@ export function mountAdmin(env0) {
   });
   adminEl.addEventListener('keydown', ev => {
     if (A.step !== 'painel' || P.page !== 'editor') return;
-    if (ev.key === 'Escape') { const m = adminEl.querySelector('.e-modal:last-of-type'); const pv = adminEl.querySelector('.e-prev'); if (m) m.remove(); else if (pv) { pv.remove(); } return; }
-    if (ev.target.id === 'e-title' && ev.key === 'Enter') { ev.preventDefault(); bodyEl().focus(); }
+    if (ev.key === 'Escape') { const m = adminEl.querySelector('.e-modal:last-of-type'); const pv = adminEl.querySelector('.e-prev'); if (m) m.remove(); else if (pv) { pv.remove(); } else if (!roomy()) setPanel(false); return; }
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 's') { ev.preventDefault(); if (E.status === 'rascunho') siteSave(true); return; }
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'k' && ev.target.id === 'e-body' && !getSelection().isCollapsed) { ev.preventDefault(); linkModal(); return; }
+    if (ev.target.id === 'e-title' && ev.key === 'Enter') { ev.preventDefault(); $('#e-sub').focus(); }
+    if (ev.target.id === 'e-sub' && ev.key === 'Enter') { ev.preventDefault(); bodyEl().focus(); }
+    if (ev.target.dataset && ev.target.dataset.tab && ev.target.closest('.e-tabs') && /^Arrow(Left|Right)$/.test(ev.key)) { const l = TABS.map(x => x[0]), i = (l.indexOf(P.tab) + (ev.key === 'ArrowRight' ? 1 : l.length - 1)) % l.length; ev.preventDefault(); openTab(l[i]); adminEl.querySelector(`.e-tabs [data-tab="${l[i]}"]`).focus(); }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.id === 'e-cover') { ev.preventDefault(); }
   });
   adminEl.addEventListener('dragstart', ev => { const f = ev.target.closest && ev.target.closest('#e-body > .fig, #e-body > .fig-row'); if (f) { dragFig = f; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', 'figura'); } });
