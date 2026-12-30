@@ -221,3 +221,11 @@ dialog.share :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @keyframes share-in{from{opacity:0;transform:translateY(28px)}}
 @keyframes share-side{from{opacity:0;transform:translateX(40px)}}
 @media (max-width:360px){.share-insta .share-ico{display:none}}
+
+/* Faixa Ouvir de ponta a ponta da coluna, encostando na foto */
+.listen{width:calc(100% + 2*clamp(24px,4vw,72px))}
+.listen .wave{max-width:none}
+@media (max-width:820px){
+  .listen{width:calc(100% + 44px)}
+  .listen .wave{max-width:none}
+}
