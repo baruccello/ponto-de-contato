@@ -895,3 +895,21 @@ html[data-theme=dark] .sb-label::before{background:#7fc8bc}
   .r-intro .lede{margin-bottom:18px}
   .r-cover{aspect-ratio:21/10}
 }
+
+/* Foto da home encostando nas bordas, como na abertura do artigo */
+.hero{align-items:stretch;padding-block:0}
+.hero .plaque{padding-block:clamp(36px,5svh,64px)}
+.hero-media{margin-right:calc(-1*var(--gutter));aspect-ratio:auto;height:auto;min-height:100%}
+.hero-media .drift,.hero-media .zoom{height:100%}
+.hero-media img{height:100%}
+.shelf .card{padding-block:0}
+.shelf .card-body{align-items:stretch}
+.shelf .card img{width:calc(100% + var(--gutter));max-width:none;height:100%;aspect-ratio:auto;margin-left:calc(-1*var(--gutter))}
+.shelf .card-text{padding-block:clamp(32px,4.5svh,56px)}
+@media (max-width:820px){
+  .hero{padding-block:0}
+  .hero-media{margin-inline:calc(-1*var(--gutter));aspect-ratio:16/10;min-height:0}
+  .hero .plaque{padding-block:28px 32px}
+  .shelf .card img{width:calc(100% + 2*var(--gutter));height:auto;aspect-ratio:16/10;margin-inline:calc(-1*var(--gutter))}
+  .shelf .card-text{padding-block:24px 28px}
+}
