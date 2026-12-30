@@ -80,7 +80,7 @@ export function ListenButton({ track }: { track: Track }) {
     <button type="button" className={`listen${on ? ' on' : ''}${mine && p.loading ? ' busy' : ''}`} onClick={() => toggle(track)}>
       <span className="listen-ico"><Ico n={on ? 'pause' : 'play'} size={22} /></span>
       <span className="listen-label">{label}<small>{[min ? `${min} min` : '', track.episode ? 'Episódio em áudio' : 'Narração por IA'].filter(Boolean).join(' · ')}</small></span>
-      <Wave seed={track.id} bars={32} playing={on} ratio={mine && p.dur ? p.time / p.dur : 0} />
+      <Wave seed={track.id} bars={64} playing={on} ratio={mine && p.dur ? p.time / p.dur : 0} />
     </button>
   );
 }
