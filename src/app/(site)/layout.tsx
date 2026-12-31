@@ -26,6 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2" /><path d="M3.5 10h17M8 2.5V7M16 2.5V7" /></symbol>
               </svg>
               {children}
+              <div id="scrim" hidden />
               <dialog id="dialog" data-lenis-prevent aria-labelledby="dialog-title">
                 <div className="dialog-head">
                   <h2 id="dialog-title" />

@@ -67,12 +67,12 @@ export function SiteEffects({ themes, latest, labels, listen }: Props) {
   }, [path]);
 
   useEffect(() => {
-    const dialog = $<HTMLDialogElement>('#dialog')!, heading = $('#dialog-title')!, body = $('#dialog-body')!;
+    const dialog = $<HTMLDialogElement>('#dialog')!, scrim = $('#scrim')!, heading = $('#dialog-title')!, body = $('#dialog-body')!;
     const reduced = reducedMq();
     const show = (title: string, html: string, accent?: string) => {
       heading.textContent = title; body.innerHTML = html;
-      dialog.style.setProperty('--accent', accent || 'var(--black)');
-      if (!dialog.open) { document.documentElement.style.setProperty('--sbw', `${window.innerWidth - document.documentElement.clientWidth}px`); dialog.showModal(); lenis?.stop(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'all' }); }
+      dialog.style.setProperty('--accent', accent || 'var(--black)'); scrim.style.setProperty('--accent', accent || 'var(--black)');
+      if (!dialog.open) { document.documentElement.style.setProperty('--sbw', `${window.innerWidth - document.documentElement.clientWidth}px`); dialog.show(); scrim.hidden = false; lenis?.stop(); (dialog.querySelector('.dialog-head button') as HTMLElement)?.focus(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'all' }); }
       else (dialog.querySelector('.dialog-head button') as HTMLElement).focus();
       dialog.scrollTop = 0;
     };
@@ -81,7 +81,10 @@ export function SiteEffects({ themes, latest, labels, listen }: Props) {
       ? `<span class="by-mini"><span class="ava"${a.photo ? ` style="background-image:url('${esc(a.photo.replace(/['()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16)))}')"` : ''}>${a.photo ? '' : esc((a.by.match(/\p{L}/u) || ['?'])[0].toUpperCase())}</span><span>${esc(a.by)}</span></span>`
       : '';
     const rows = (items: Row[]) => items.map(a => `<a class="row" href="/artigo/${esc(a.slug)}"><span>${esc(a.title)}${by(a)}</span><small>${esc(a.theme)}</small></a>`).join('');
-    const onClose = () => lenis?.start();
+    const onClose = () => { scrim.hidden = true; lenis?.start(); };
+    scrim.addEventListener('click', () => dialog.close());
+    const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape' && dialog.open) dialog.close(); };
+    document.addEventListener('keydown', onEsc);
     dialog.addEventListener('close', onClose);
 
     const actions: Record<string, () => void> = {
@@ -155,7 +158,7 @@ export function SiteEffects({ themes, latest, labels, listen }: Props) {
     };
     document.addEventListener('click', onClick);
     dialog.addEventListener('click', onDialogClick);
-    return () => { document.removeEventListener('click', onClick); dialog.removeEventListener('click', onDialogClick); dialog.removeEventListener('close', onClose); };
+    return () => { document.removeEventListener('keydown', onEsc); document.removeEventListener('click', onClick); dialog.removeEventListener('click', onDialogClick); dialog.removeEventListener('close', onClose); };
   }, [themes, latest, labels, listen, path, router]);
 
   return null;
