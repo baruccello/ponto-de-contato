@@ -72,7 +72,7 @@ export function SiteEffects({ themes, latest, labels, listen }: Props) {
     const show = (title: string, html: string, accent?: string) => {
       heading.textContent = title; body.innerHTML = html;
       dialog.style.setProperty('--accent', accent || 'var(--black)'); scrim.style.setProperty('--accent', accent || 'var(--black)');
-      if (!dialog.open) { document.documentElement.style.setProperty('--sbw', `${Math.max(0, window.innerWidth - document.body.clientWidth)}px`); dialog.show(); scrim.hidden = false; lenis?.stop(); (dialog.querySelector('.dialog-head button') as HTMLElement)?.focus(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'all' }); }
+      if (!dialog.open) { document.documentElement.style.setProperty('--sbw', `${Math.max(0, window.innerWidth - document.body.clientWidth)}px`); dialog.show(); scrim.hidden = false; (dialog.querySelector('.dialog-head button') as HTMLElement)?.focus(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'all' }); }
       else (dialog.querySelector('.dialog-head button') as HTMLElement).focus();
       dialog.scrollTop = 0;
     };
@@ -81,7 +81,8 @@ export function SiteEffects({ themes, latest, labels, listen }: Props) {
       ? `<span class="by-mini"><span class="ava"${a.photo ? ` style="background-image:url('${esc(a.photo.replace(/['()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16)))}')"` : ''}>${a.photo ? '' : esc((a.by.match(/\p{L}/u) || ['?'])[0].toUpperCase())}</span><span>${esc(a.by)}</span></span>`
       : '';
     const rows = (items: Row[]) => items.map(a => `<a class="row" href="/artigo/${esc(a.slug)}"><span>${esc(a.title)}${by(a)}</span><small>${esc(a.theme)}</small></a>`).join('');
-    const onClose = () => { scrim.hidden = true; lenis?.start(); };
+    const onClose = () => { scrim.hidden = true; };
+    scrim.addEventListener('wheel', e => e.preventDefault(), { passive: false });
     scrim.addEventListener('click', () => dialog.close());
     const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape' && dialog.open) dialog.close(); };
     document.addEventListener('keydown', onEsc);
