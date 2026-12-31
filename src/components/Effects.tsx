@@ -55,7 +55,7 @@ export function SiteEffects({ themes, latest, labels, listen }: Props) {
     if (d?.open) d.close();
     if (!location.hash) scrollTop();
     else setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) { if (lenis) lenis.scrollTo(el, { offset: -innerHeight * 0.3, immediate: true, force: true }); else el.scrollIntoView({ block: 'center' }); } }, 60);
-    const meter = $('#progress'); if (meter) meter.style.transform = `scaleX(${progressValue()})`;
+    const meter = $('#progress'); if (meter) { meter.style.display = path === '/' || path.startsWith('/artigo/') ? '' : 'none'; meter.style.transform = `scaleX(${progressValue()})`; }
   }, [path]);
 
   // cabeçalho do início: branco sólido no topo, levemente translúcido ao rolar
