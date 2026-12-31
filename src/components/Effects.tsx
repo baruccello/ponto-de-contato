@@ -72,7 +72,7 @@ export function SiteEffects({ themes, latest, labels, listen }: Props) {
     const show = (title: string, html: string, accent?: string) => {
       heading.textContent = title; body.innerHTML = html;
       dialog.style.setProperty('--accent', accent || 'var(--black)'); scrim.style.setProperty('--accent', accent || 'var(--black)');
-      if (!dialog.open) { document.documentElement.style.setProperty('--sbw', `${window.innerWidth - document.documentElement.clientWidth}px`); dialog.show(); scrim.hidden = false; lenis?.stop(); (dialog.querySelector('.dialog-head button') as HTMLElement)?.focus(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'all' }); }
+      if (!dialog.open) { document.documentElement.style.setProperty('--sbw', `${Math.max(0, window.innerWidth - document.body.clientWidth)}px`); dialog.show(); scrim.hidden = false; lenis?.stop(); (dialog.querySelector('.dialog-head button') as HTMLElement)?.focus(); if (!reduced?.matches) gsap.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'all' }); }
       else (dialog.querySelector('.dialog-head button') as HTMLElement).focus();
       dialog.scrollTop = 0;
     };
