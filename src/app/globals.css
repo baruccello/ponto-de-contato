@@ -926,3 +926,5 @@ html{scrollbar-gutter:stable}
 dialog::backdrop{background:color-mix(in srgb,var(--accent,#111111) 62%,transparent)}
 html[data-theme=dark] dialog::backdrop{background:rgb(0 0 0/.66)}
 html{overflow-y:scroll}
+
+dialog::backdrop{right:var(--sbw,0px)}
